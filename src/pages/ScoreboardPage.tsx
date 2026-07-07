@@ -2,6 +2,7 @@ import { Layout } from "../components/layout/Layout";
 import { useNavigate } from "react-router-dom";
 import { useScoreboardStore } from "../stores/useScoreboardStore";
 import { Button } from "../components/common/Button";
+import GoBackButton from "../components/common/GoBackButton";
 
 export default function ScoreboardPage() {
     const { scoreboard, clearScoreboard } = useScoreboardStore();
@@ -14,9 +15,12 @@ export default function ScoreboardPage() {
     return (
         <Layout>
             <div className="max-w-4xl mx-auto p-6">
-                <h1 className="text-3xl font-bold text-center mb-8">
-                    Scoreboard
-                </h1>
+                <div className="mb-8 relative">
+                    <GoBackButton />
+                    <h1 className="text-3xl font-bold text-center mb-8">
+                        Scoreboard
+                    </h1>
+                </div>
                 
                 {scoreboard.length === 0 ? (
                     <div className="text-center py-8">

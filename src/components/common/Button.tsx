@@ -7,6 +7,7 @@ interface ButtonProps {
   size?: 'small' | 'medium' | 'large';
   disabled?: boolean;
   fullWidth?: boolean;
+  rounded?: 'rounded' | 'roundedTop' | 'roundedBottom' | 'roundedLeft' | 'roundedRight' | 'none';
 }
 
 export function Button ({
@@ -16,8 +17,9 @@ export function Button ({
   size = 'medium',
   disabled = false,
   fullWidth = false,
+  rounded = 'rounded',
 } : ButtonProps) {
-  const baseStyles = 'font-semibold rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed';
+  const baseStyles = 'font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed';
   
   const variantStyles = {
     primary: 'bg-blue-600 hover:bg-blue-700 text-white',
@@ -30,6 +32,15 @@ export function Button ({
     medium: 'px-6 py-3 text-base',
     large: 'px-8 py-4 text-lg',
   };
+
+  const roundedStyles = {
+    rounded: 'rounded-lg',
+    roundedTop: 'rounded-t-lg',
+    roundedBottom: 'rounded-b-lg',
+    roundedLeft: 'rounded-l-lg',
+    roundedRight: 'rounded-r-lg',
+    none: '',
+  };
   
   const widthStyles = fullWidth ? 'w-full' : '';
   
@@ -37,7 +48,7 @@ export function Button ({
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`${baseStyles} ${variantStyles[variant]} ${sizeStyles[size]} ${widthStyles} cursor-pointer`}
+      className={`${baseStyles} ${variantStyles[variant]} ${sizeStyles[size]} ${widthStyles} ${roundedStyles[rounded]} cursor-pointer`}
     >
       {children}
     </button>

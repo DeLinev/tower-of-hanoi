@@ -147,6 +147,7 @@ export function StartPage() {
                 <Button
                     onClick={() => navigate("/scoreboard")}
                     variant="secondary"
+                    rounded="roundedTop"
                 >
                     Scoreboard
                 </Button>
