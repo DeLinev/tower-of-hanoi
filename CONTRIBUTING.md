@@ -12,6 +12,7 @@ npm run build
 npx playwright install --only-shell chromium
 npm run test:stories
 npm run test:startup
+npm run test:mobile
 ```
 
 On Linux, add `--with-deps` to the Playwright install command if browser libraries are missing. The unit tests do not require a browser. To run one file, use `npm test -- src/game/rules.test.ts`.
@@ -34,5 +35,7 @@ For input, timer or rendering changes, run `npm run preview` after building.
 3. Check for seven moves, 100% efficiency and one new win for the nickname.
 4. Play again. Drag a disk, try placing a larger one on top of it, and verify the rejected move leaves the counter unchanged.
 5. Start a short countdown and let it expire without moving. Verify one loss appears on the scoreboard after reloading.
+
+For touch changes, also try a physical phone in portrait and landscape. Drag a disk, then add a second finger and pinch. Confirm the disk returns to its source, the camera zooms, and **Reset view** restores all three towers.
 
 Use a temporary browser profile when testing **Clear Scoreboard**, which removes every player's local history.

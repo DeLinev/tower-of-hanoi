@@ -24,6 +24,12 @@ Open the URL printed by Vite, usually [localhost:5173](http://localhost:5173). E
 
 ## Controls
 
+On a touchscreen, tap a tower and then its destination, or drag a stack to move its top disk. Tap the source again to cancel. Green rings mark legal destinations and red rings mark blocked ones.
+
+Drag the background to orbit. Pinch to zoom or slide two fingers together to pan. Adding a second finger cancels a disk drag. Use **Reset view** to recenter the board without clearing your moves.
+
+### Mouse and keyboard
+
 | Action | Mouse | Keyboard |
 | --- | --- | --- |
 | Move a disk | Drag the top disk or click the source and destination pegs | Press `1`, `2` or `3` for the source, then the destination |
@@ -56,6 +62,7 @@ The gear opens theme, volume, cookie preferences and audio credits. Settings and
 | `npm run build` | Type-check and bundle the app into `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run storybook` | Explore components on port 6006 |
+| `npm run test:mobile` | Check phone layouts and touch controls in Chromium after `npm run build` |
 | `npm run test:startup` | Check both loading stages and the first move in Chromium after `npm run build` |
 | `npm run test:stories` | Run the Storybook tests in headless Chromium |
 | `npm run build-storybook` | Export the component library to `storybook-static/` |

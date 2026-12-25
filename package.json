@@ -15,7 +15,8 @@
     "test:coverage": "npm test -- --coverage",
     "test:stories": "vitest run --project storybook",
     "typecheck": "tsc -b",
-    "test:startup": "node --test tests/game-startup.test.mjs"
+    "test:startup": "node --test tests/game-startup.test.mjs",
+    "test:mobile": "node --test tests/mobile.test.mjs"
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",

@@ -34,3 +34,4 @@ jobs:
         run: npx playwright install --with-deps --only-shell chromium
       - run: npm run test:stories
       - run: npm run test:startup
+      - run: npm run test:mobile
