@@ -143,8 +143,8 @@ export function GameKeyboardControls({
         const onMouse = () => {
             if (hoveringFrom.current !== null) cancelHover();
         };
-        window.addEventListener("mousedown", onMouse);
-        return () => window.removeEventListener("mousedown", onMouse);
+        window.addEventListener("pointerdown", onMouse, true);
+        return () => window.removeEventListener("pointerdown", onMouse, true);
     }, [cancelHover]);
 
     // Cancel hover if the game ends mid-interaction (timer, win, etc.)
@@ -161,7 +161,7 @@ export function GameKeyboardControls({
 
     useEffect(() => {
         const handleKey = (e: KeyboardEvent) => {
-            if (!activeRef.current) return;
+            if (!activeRef.current || document.querySelector('[aria-modal="true"], dialog[open]')) return;
             const tag = (e.target as HTMLElement)?.tagName;
             if (tag === "INPUT" || tag === "TEXTAREA") return;
 

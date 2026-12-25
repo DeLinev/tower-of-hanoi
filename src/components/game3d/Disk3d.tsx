@@ -1,4 +1,5 @@
 import { useMemo, useRef, useEffect, useCallback } from "react";
+import type { TouchDrag } from "./TouchControls";
 import type { Disk3dComponentProps } from "../../types/ui.types";
 import * as THREE from "three";
 import { getDisk3dThickness } from "../../constants/game.constants";
@@ -20,6 +21,7 @@ type Phase = "idle" | "dragging" | "animating" | "hovering" | "shaking";
 
 export default function Disk3d({
     disk,
+    touchDrag,
     towerId,
     isTopDisk,
     isGameActive,
@@ -28,7 +30,7 @@ export default function Disk3d({
     onDiskDrop,
     canDropOnTower,
     getDropTargetY,
-}: Disk3dComponentProps) {
+}: Disk3dComponentProps & { touchDrag: React.RefObject<TouchDrag | null> }) {
     const meshRef = useRef<THREE.Mesh>(null!);
     const phase = useRef<Phase>("idle");
 
@@ -147,7 +149,7 @@ export default function Disk3d({
 
     const handlePointerDown = useCallback(
         (e: ThreeEvent<PointerEvent>) => {
-            if (!isTopDisk || !isGameActive || phase.current !== "idle") return;
+            if (e.nativeEvent.pointerType === "touch" || !isTopDisk || !isGameActive || phase.current !== "idle") return;
             if (e.nativeEvent.button !== 0) return;
             e.stopPropagation();
 
@@ -232,6 +234,10 @@ export default function Disk3d({
     useFrame((_, delta) => {
         if (!meshRef.current) return;
         const pos = meshRef.current.position;
+        if (touchDrag.current?.diskId === disk.id) {
+            pos.copy(touchDrag.current.position);
+            return;
+        }
 
         // Frame-rate-independent exponential lerp
         const t = 1 - Math.exp(-LERP_SPEED * delta);

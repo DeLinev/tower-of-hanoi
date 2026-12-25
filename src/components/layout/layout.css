@@ -120,3 +120,8 @@
     .game-shell .game-stats { gap: 6px; }
     .game-shell .brand { margin-inline: 3px; }
 }
+
+.touch-tip { display: none; }
+@media (orientation: portrait) and (min-height: 520px) and (any-pointer: coarse) {
+    .touch-tip { display: block; }
+}

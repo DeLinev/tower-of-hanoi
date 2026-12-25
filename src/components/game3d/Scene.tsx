@@ -11,6 +11,7 @@ import Tower3d from "./Tower3d";
 import Disk3d from "./Disk3d";
 import Base3d from "./Base3d";
 import { ViewfinderCircleIcon } from "@heroicons/react/24/outline";
+import { TouchControls, type TouchDrag, type DropPreview } from "./TouchControls";
 import { CameraFraming } from "./CameraFraming";
 import { KeyboardControls } from "./KeyboardControls";
 import { GameKeyboardControls } from "./GameKeyboardControls";
@@ -101,6 +102,9 @@ export function Scene({ onReady, onTowerSelect, onDiskDrop, canDropOnTower, isGa
     const controlsRef = useRef<OrbitControlsImpl>(null);
     const gameState = useGameStateStore(s => s.gameState);
 
+    const drag = useRef<TouchDrag | null>(null);
+    const [preview, setPreview] = useState<DropPreview | null>(null);
+    const source = preview?.from ?? gameState.selectedTower;
     const [resetView, setResetView] = useState(0);
     const [focusedTower, setFocusedTower] = useState(0);
     const [isKeyboardMode, setIsKeyboardMode] = useState(false);
@@ -114,10 +118,10 @@ export function Scene({ onReady, onTowerSelect, onDiskDrop, canDropOnTower, isGa
         const deactivateKeyboard = () => setIsKeyboardMode(false);
 
         window.addEventListener("keydown", activateKeyboard);
-        window.addEventListener("mousedown", deactivateKeyboard);
+        window.addEventListener("pointerdown", deactivateKeyboard, true);
         return () => {
             window.removeEventListener("keydown", activateKeyboard);
-            window.removeEventListener("mousedown", deactivateKeyboard);
+            window.removeEventListener("pointerdown", deactivateKeyboard, true);
         };
     }, []);
 
@@ -159,6 +163,17 @@ export function Scene({ onReady, onTowerSelect, onDiskDrop, canDropOnTower, isGa
         [gameState.towers],
     );
 
+    let touchHint = "Tap a tower or drag a disk";
+    if (source !== null) {
+        if (!gameState.towers.some(tower => canDropOnTower(source, tower.id))) {
+            touchHint = "No legal moves from this tower";
+        } else if (preview?.to != null && preview.to !== source && !canDropOnTower(source, preview.to)) {
+            touchHint = "A larger disk cannot go on a smaller one";
+        } else {
+            touchHint = "Choose a green tower";
+        }
+    }
+
     const handleKeyboardActivity = useCallback(() => setIsKeyboardMode(true), []);
 
     return (
@@ -194,6 +209,17 @@ export function Scene({ onReady, onTowerSelect, onDiskDrop, canDropOnTower, isGa
 
                 <CameraFraming controlsRef={controlsRef} disks={gameState.difficulty.disks} resetView={resetView} />
 
+                <TouchControls
+                    controlsRef={controlsRef}
+                    drag={drag}
+                    onPreview={setPreview}
+                    positions={towerPositions}
+                    getDropTargetY={getDropTargetY}
+                    onTowerSelect={onTowerSelect}
+                    onDiskDrop={onDiskDrop}
+                    canDropOnTower={canDropOnTower}
+                    isGameActive={isGameActive}
+                />
                 <Lights />
 
                 <ContactShadows
@@ -226,7 +252,10 @@ export function Scene({ onReady, onTowerSelect, onDiskDrop, canDropOnTower, isGa
                             tower={tower}
                             position={towerPositions[tower.id]}
                             onClick={() => onTowerSelect(tower.id)}
-                            isSelected={gameState.selectedTower === tower.id}
+                            isSelected={source === tower.id}
+                            allowed={source === null || source === tower.id || !isGameActive
+                                ? null : canDropOnTower(source, tower.id)}
+                            targeted={preview?.to === tower.id}
                             isFocused={isKeyboardMode && focusedTower === tower.id}
                         />
                     ))}
@@ -234,6 +263,7 @@ export function Scene({ onReady, onTowerSelect, onDiskDrop, canDropOnTower, isGa
                     {allDiskData.map(({ disk, towerId, isTopDisk, targetPosition }) => (
                         <Disk3d
                             key={disk.id}
+                            touchDrag={drag}
                             disk={disk}
                             towerId={towerId}
                             isTopDisk={isTopDisk}
@@ -247,6 +277,11 @@ export function Scene({ onReady, onTowerSelect, onDiskDrop, canDropOnTower, isGa
                     ))}
                 </Suspense>
             </Canvas>
+            {isGameActive && (source !== null || gameState.movesCount === 0) && (
+                <p className="touch-tip pointer-events-none absolute inset-x-0 bottom-6 text-center text-sm text-gray-600 dark:text-gray-300">
+                    {touchHint}
+                </p>
+            )}
             <button type="button" aria-label="Reset view" title="Reset view"
                 className="reset-view absolute top-2 right-3 size-11 rounded-full border border-gray-200 bg-white/90 text-gray-700 dark:bg-gray-800/90 dark:text-gray-100 dark:border-gray-600 shadow-sm"
                 onClick={() => setResetView(value => value + 1)}>
