@@ -9,7 +9,11 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "test": "vitest run --config vitest.unit.config.ts",
+    "test:watch": "vitest --config vitest.unit.config.ts",
+    "test:coverage": "npm test -- --coverage",
+    "test:stories": "vitest run --project storybook"
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",
