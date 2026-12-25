@@ -36,7 +36,7 @@ test("loading waits for the board without consuming game time", async t => {
     const status = page.getByRole("status");
     await status.getByText("Loading game").waitFor();
     const animations = () => status.evaluate(el => el.getAnimations({ subtree: true })
-        .filter(animation => animation instanceof CSSAnimation).length);
+        .filter(animation => animation instanceof CSSAnimation && animation.animationName === "game-shimmer").length);
     assert.ok(await animations() > 0);
     code.resolve();
 

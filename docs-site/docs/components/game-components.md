@@ -6,7 +6,7 @@
 
 ## Scene
 
-`src/components/game3d/Scene.tsx` renders the board in a React Three Fiber canvas. It positions towers and disks from the current game state and generates reflections locally with Three.js. The setup page starts loading game code and textures during idle time when data saving is off. The game route shows a shimmering skeleton while code loads, followed by an animated disk while materials load. The clock and input stay inactive until the first board frame has rendered.
+`src/components/game3d/Scene.tsx` renders the board in a React Three Fiber canvas. It positions towers and disks from the current game state and generates reflections locally with Three.js. The setup page starts loading game code and textures during idle time when data saving is off. The controls appear as soon as the game code loads. The board keeps the same shimmering skeleton until its first frame is ready. The clock and input stay inactive until the first board frame has rendered.
 
 | Component | Responsibility |
 | --- | --- |

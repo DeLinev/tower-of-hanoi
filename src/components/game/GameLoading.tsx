@@ -26,15 +26,8 @@ export function GamePageSkeleton() {
                         </div>
                     </Card>
                 </div>
-                <div aria-hidden="true" className="grid flex-1 place-items-center">
-                    <div className="w-4/5 max-w-5xl">
-                        <div className="flex justify-around">
-                            {[0, 1, 2].map(id => (
-                                <div key={id} className="game-shimmer h-[clamp(4rem,14vw,10rem)] w-[3%] rounded-t-full" />
-                            ))}
-                        </div>
-                        <div className="game-shimmer h-5 rounded-lg" />
-                    </div>
+                <div className="grid flex-1 place-items-center">
+                    <BoardSkeleton />
                 </div>
             </div>
         </Layout>
@@ -45,17 +38,20 @@ export function BoardLoader() {
     return (
         <div role="status" className="absolute inset-0 grid place-items-center bg-gray-50 dark:bg-[#1F1F1F]">
             <span className="sr-only">Preparing the 3D board</span>
-            <svg aria-hidden="true" viewBox="0 0 160 84" className="w-36 text-gray-300 dark:text-gray-600">
-                <g fill="currentColor">
-                    {[30, 80, 130].map(x => (
-                        <rect key={x} x={x - 3} y="25" width="6" height="50" rx="3" />
-                    ))}
-                    <rect x="2" y="73" width="156" height="7" rx="3.5" />
-                </g>
-                <rect x="5" y="61" width="50" height="11" rx="5" fill="#60a5fa" />
-                <rect x="10" y="49" width="40" height="11" rx="5" fill="#34d399" />
-                <rect className="loading-disk" x="15" y="37" width="30" height="11" rx="5" fill="#fb923c" />
-            </svg>
+            <BoardSkeleton />
+        </div>
+    );
+}
+
+function BoardSkeleton() {
+    return (
+        <div aria-hidden="true" className="w-4/5 max-w-5xl">
+            <div className="flex justify-around">
+                {[0, 1, 2].map(id => (
+                    <div key={id} className="game-shimmer h-[clamp(4rem,14vw,10rem)] w-[3%] rounded-t-full" />
+                ))}
+            </div>
+            <div className="game-shimmer h-5 rounded-lg" />
         </div>
     );
 }
