@@ -190,7 +190,7 @@ export function Scene({ onReady, onTowerSelect, onDiskDrop, canDropOnTower, isGa
                 maxPolarAngle={Math.PI / 2}
             />
 
-            {import.meta.env.DEV && <axesHelper args={[15]} />}
+            {/* {import.meta.env.DEV && <axesHelper args={[15]} />} */}
 
             <Lights />
 
