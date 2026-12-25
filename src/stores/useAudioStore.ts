@@ -19,17 +19,48 @@ const SOUND_FILES: Record<Exclude<SoundName, "diskDrop">, string> = {
 };
 
 type AudioState = {
+    /** 0–100 volume level. 0 means muted. */
+    volume: number;
+    /** Convenience getter — true when volume === 0. */
     isMuted: boolean;
+    setVolume: (volume: number) => void;
     toggleMute: () => void;
+    /** Volume saved before muting, so unmuting restores it. */
+    _volumeBeforeMute: number;
 };
 
 export const useAudioStore = create<AudioState>()(
     persist(
-        (set) => ({
+        (set, get) => ({
+            volume: 80,
             isMuted: false,
-            toggleMute: () => set((s) => ({ isMuted: !s.isMuted })),
+            _volumeBeforeMute: 80,
+            setVolume: (volume: number) =>
+                set({
+                    volume,
+                    isMuted: volume === 0,
+                    _volumeBeforeMute: volume > 0 ? volume : get()._volumeBeforeMute,
+                }),
+            toggleMute: () => {
+                const { isMuted, volume, _volumeBeforeMute } = get();
+                if (isMuted) {
+                    // Restore previous volume (fall back to 80 if 0)
+                    const restored = _volumeBeforeMute > 0 ? _volumeBeforeMute : 80;
+                    set({ volume: restored, isMuted: false });
+                } else {
+                    set({ volume: 0, isMuted: true, _volumeBeforeMute: volume });
+                }
+            },
         }),
-        { name: "audioSettings" },
+        {
+            name: "audioSettings",
+            // Persist only user-facing fields
+            partialize: (s) => ({
+                volume: s.volume,
+                isMuted: s.isMuted,
+                _volumeBeforeMute: s._volumeBeforeMute,
+            }),
+        },
     ),
 );
 
@@ -50,13 +81,17 @@ function pickRandomDropFile(): string {
 }
 
 export function playSound(name: SoundName) {
-    if (useAudioStore.getState().isMuted) return;
+    const { isMuted, volume } = useAudioStore.getState();
+    if (isMuted) return;
 
     const filename = name === "diskDrop"
         ? pickRandomDropFile()
         : SOUND_FILES[name];
 
     const audio = getAudio(filename);
+
+    // Apply current volume (0–1 scale)
+    audio.volume = volume / 100;
 
     // Restart the clip if it's already playing
     audio.currentTime = 0;

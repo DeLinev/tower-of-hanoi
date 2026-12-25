@@ -16,9 +16,9 @@ export function ResultsPage({ gameStatistic, onPlayAgain }: ResultsPageProps) {
         <>
             <div className="flex flex-col items-center justify-center min-h-[70vh] gap-8">
                 <Card>
-                    <h1 className="font-serif text-3xl text-center">{isGameWon ? "🥳 Congratulations!" : "🙏 Don't give up, you can do it!"}</h1>
-                    <hr className="border-1 border-gray-500" />
-                    <h2 className="text-center font-bold text-xl">
+                    <h1 className="font-serif text-3xl text-center text-gray-900 dark:text-white">{isGameWon ? "🥳 Congratulations!" : "🙏 Don't give up, you can do it!"}</h1>
+                    <hr className="border-1 border-gray-200 dark:border-gray-600" />
+                    <h2 className="text-center font-bold text-xl text-gray-900 dark:text-white">
                         {isGameWon ? "Victory!" : "Game Over"}
                     </h2>
 

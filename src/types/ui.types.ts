@@ -1,4 +1,4 @@
-import type { ElementType, ReactNode } from "react"
+import type { ComponentType, ReactNode } from "react"
 import type { Difficulty, Disk, GameStatistic, Tower } from "./game.types"
 
 export type DifficultyProps = {
@@ -9,7 +9,9 @@ export type DifficultyProps = {
 
 export type CardProps = {
     children: ReactNode,
-    Icon?: ElementType,
+    // ComponentType accepting at least className — compatible with heroicons' ForwardRefExoticComponent
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    Icon?: ComponentType<any>,
     title?: string
 }
 

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import CookiePopup from "./components/common/CookiePopup";
 import { GamePage } from "./pages/GamePage";
 import NotFoundPage from "./pages/NotFoundPage";
@@ -5,8 +6,23 @@ import ScoreboardPage from "./pages/ScoreboardPage";
 import ScorePage from "./pages/ScorePage";
 import { StartPage } from "./pages/StartPage"
 import { Route, Routes } from "react-router-dom";
+import { useThemeStore } from "./stores/useThemeStore";
 
 function App() {
+  const { theme, setTheme } = useThemeStore();
+
+  // Re-apply the current theme preference whenever the OS dark-mode preference
+  // changes (only matters when theme === 'system').
+  useEffect(() => {
+    const mql = window.matchMedia("(prefers-color-scheme: dark)");
+    const handler = () => {
+      if (theme === "system") {
+        setTheme("system");
+      }
+    };
+    mql.addEventListener("change", handler);
+    return () => mql.removeEventListener("change", handler);
+  }, [theme, setTheme]);
 
   return (
     <>

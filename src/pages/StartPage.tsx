@@ -41,16 +41,18 @@ export function StartPage() {
         navigate('/game');
     }
 
+    const inputClass = "px-3 py-1.5 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white border border-gray-300 dark:border-gray-600 outline-2 outline-offset-1 outline-transparent focus:outline-blue-500 focus:border-transparent transition-colors";
+
     return (
         <>
             <Layout>
                 <Card Icon={Cog6ToothIcon} title="Game Settings">
                     <form className="flex flex-col gap-4" onSubmit={handleSubmit(onFormSubmit)}>
                         <div className="flex flex-col gap-2">
-                            <label htmlFor="nickname">Nickname:</label>
+                            <label htmlFor="nickname" className="text-gray-700 dark:text-gray-300">Nickname:</label>
                             <input
                                 id="nickname"
-                                className="px-3 py-1.5 rounded-lg outline-2 outline-offset-1 outline-white/10 focus:outline-blue-600"
+                                className={inputClass}
                                 {...register("nickname", {
                                     required: 'Nickname is required',
                                     minLength: { value: 3, message: "Length of the nickname must be at least 3." },
@@ -62,15 +64,15 @@ export function StartPage() {
                                 })}
                             />
                             {errors.nickname && (
-                                <p className="text-red-400">{errors.nickname.message}</p>
+                                <p className="text-red-500 dark:text-red-400">{errors.nickname.message}</p>
                             )}
                         </div>
                         <div className="flex flex-col gap-2">
-                            <label htmlFor="customDisks">Number of disks:</label>
+                            <label htmlFor="customDisks" className="text-gray-700 dark:text-gray-300">Number of disks:</label>
                             <input
                                 id="customDisks"
                                 type="number"
-                                className="px-3 py-1.5 rounded-lg outline-2 outline-offset-1 outline-white/10 focus:outline-blue-600"
+                                className={inputClass}
                                 {...register("customDisks", {
                                     required: 'Number of disks is required',
                                     min: { value: 3, message: "Number of disks must be at least 3." },
@@ -79,31 +81,31 @@ export function StartPage() {
                                 })}
                             />
                             {errors.customDisks && (
-                                <p className="text-red-400">{errors.customDisks.message}</p>
+                                <p className="text-red-500 dark:text-red-400">{errors.customDisks.message}</p>
                             )}
                         </div>
 
-                        <div>
+                        <div className="flex items-center gap-2">
                             <input
                                 id="isTimerOn"
                                 type="checkbox"
-                                className="mr-1"
+                                className="w-4 h-4 accent-blue-600 cursor-pointer"
                                 {...register("isTimerOn")}
                             />
-                            <label htmlFor="isTimerOn">Turn on time limit?</label>
+                            <label htmlFor="isTimerOn" className="text-gray-700 dark:text-gray-300 cursor-pointer">Turn on time limit?</label>
                             {errors.isTimerOn && (
-                                <p className="text-red-400">{errors.isTimerOn.message}</p>
+                                <p className="text-red-500 dark:text-red-400">{errors.isTimerOn.message}</p>
                             )}
                         </div>
 
                         {isTimerOn && (
                             <div className="flex flex-col gap-2">
-                                <label htmlFor="timeLimitMin">Time limit:</label>
+                                <label htmlFor="timeLimitMin" className="text-gray-700 dark:text-gray-300">Time limit:</label>
                                 <div className="flex gap-2 items-baseline">
                                     <input
                                         id="timeLimitMin"
                                         type="number"
-                                        className="w-15 px-3 py-1.5 rounded-lg outline-2 outline-offset-1 outline-white/10 focus:outline-blue-600"
+                                        className={`w-15 ${inputClass}`}
                                         {...register("timeLimitMin", {
                                             required: true,
                                             min: { value: 0, message: "Minutes time limit should not be negative." },
@@ -111,12 +113,12 @@ export function StartPage() {
                                             valueAsNumber: true
                                         })}
                                     />
-                                    <div className="font-bold">m</div>
-                                    <div className="mx-3 font-bold">:</div>
+                                    <div className="font-bold text-gray-700 dark:text-gray-300">m</div>
+                                    <div className="mx-3 font-bold text-gray-700 dark:text-gray-300">:</div>
                                     <input
                                         id="timeLimitSec"
                                         type="number"
-                                        className="w-15 px-3 py-1.5 rounded-lg outline-2 outline-offset-1 outline-white/10 focus:outline-blue-600"
+                                        className={`w-15 ${inputClass}`}
                                         {...register("timeLimitSec", {
                                             required: true,
                                             min: { value: 0, message: "Seconds time limit should not be negative." },
@@ -124,13 +126,13 @@ export function StartPage() {
                                             valueAsNumber: true
                                         })}
                                     />
-                                    <div className="font-bold">s</div>
+                                    <div className="font-bold text-gray-700 dark:text-gray-300">s</div>
                                 </div>
                                 {errors.timeLimitMin && (
-                                    <p className="text-red-400">{errors.timeLimitMin.message}</p>
+                                    <p className="text-red-500 dark:text-red-400">{errors.timeLimitMin.message}</p>
                                 )}
                                 {errors.timeLimitSec && (
-                                    <p className="text-red-400">{errors.timeLimitSec.message}</p>
+                                    <p className="text-red-500 dark:text-red-400">{errors.timeLimitSec.message}</p>
                                 )}
                             </div>
                         )}

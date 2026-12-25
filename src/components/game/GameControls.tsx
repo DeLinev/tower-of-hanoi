@@ -15,14 +15,14 @@ export function GameControls({ timePassed, timeRemaining, isTimerRunning, onRese
                 <div className="flex flex-col md:flex-row items-center justify-between gap-x-10 gap-y-5">
                     <div className="flex gap-6">
                         <div className="text-center">
-                            <div className="text-sm text-gray-200 mb-1">Moves</div>
-                            <div className="text-2xl font-bold">{movesCount}</div>
+                            <div className="text-sm text-gray-500 dark:text-gray-400 mb-1">Moves</div>
+                            <div className="text-2xl font-bold text-gray-900 dark:text-white">{movesCount}</div>
                         </div>
                         <div className="text-center">
-                            <div className="text-sm text-gray-200 mb-1">
+                            <div className="text-sm text-gray-500 dark:text-gray-400 mb-1">
                                 {timeRemaining !== null && timeRemaining !== undefined ? 'Time Left' : 'Time'}
                             </div>
-                            <div className="text-2xl font-bold">
+                            <div className="text-2xl font-bold text-gray-900 dark:text-white">
                                 {formatTime(timeRemaining !== null && timeRemaining !== undefined ? timeRemaining : timePassed)}
                             </div>
                         </div>

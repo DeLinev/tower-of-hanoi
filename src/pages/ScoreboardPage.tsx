@@ -14,40 +14,39 @@ export default function ScoreboardPage() {
 
     return (
         <Layout>
-            <div className="max-w-4xl mx-auto p-6">
+            <div className="max-w-4xl mx-auto p-6 w-full">
                 <div className="mb-8 relative">
                     <GoBackButton />
-                    <h1 className="text-3xl font-bold text-center mb-8">
+                    <h1 className="text-3xl font-bold text-center mb-8 text-gray-900 dark:text-white">
                         Scoreboard
                     </h1>
                 </div>
                 
                 {scoreboard.length === 0 ? (
-                    <div className="text-center py-8">
+                    <div className="text-center py-8 text-gray-500 dark:text-gray-400">
                         No players yet. Start playing to see scores!
                     </div>
                 ) : (
-                    <div className="overflow-x-auto shadow-md rounded-lg">
-                        <table className="w-full border-collapse mb-3">
-                            <thead className="bg-gray-900">
+                    <div className="overflow-x-auto shadow-md rounded-lg border border-gray-200 dark:border-gray-700">
+                        <table className="w-full border-collapse mb-0">
+                            <thead className="bg-gray-100 dark:bg-gray-900">
                                 <tr>
-                                    <th className="px-6 py-4 text-left font-semibold text-sm uppercase tracking-wider">
+                                    <th className="px-6 py-4 text-left font-semibold text-sm uppercase tracking-wider text-gray-600 dark:text-gray-300">
                                         №
                                     </th>
-                                    <th className="px-6 py-4 text-left font-semibold text-sm uppercase tracking-wider">
+                                    <th className="px-6 py-4 text-left font-semibold text-sm uppercase tracking-wider text-gray-600 dark:text-gray-300">
                                         Nickname
                                     </th>
-                                    <th className="px-6 py-4 text-center font-semibold text-sm uppercase tracking-wider">
+                                    <th className="px-6 py-4 text-center font-semibold text-sm uppercase tracking-wider text-gray-600 dark:text-gray-300">
                                         Games Played
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody className="bg-gray-800">
+                            <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                                 {scoreboard.map((player, index) => (
                                     <tr
                                         key={player.nickname}
-                                        className="border-b border-gray-700 hover:bg-gray-700 
-                                                   transition-colors duration-150 cursor-pointer"
+                                        className="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-150 cursor-pointer"
                                         onClick={() => handleNicknameClick(player.nickname)}
                                         tabIndex={0}
                                         role="button"
@@ -58,20 +57,22 @@ export default function ScoreboardPage() {
                                             }
                                         }}
                                     >
-                                        <td className="px-6 py-4 font-medium">
+                                        <td className="px-6 py-4 font-medium text-gray-700 dark:text-gray-300">
                                             #{index + 1}
                                         </td>
-                                        <td className="px-6 py-4 font-semibold hover:underline">
+                                        <td className="px-6 py-4 font-semibold hover:underline text-gray-900 dark:text-white">
                                             {player.nickname}
                                         </td>
-                                        <td className="px-6 py-4 text-center ">
+                                        <td className="px-6 py-4 text-center text-gray-700 dark:text-gray-300">
                                             {player.gameStats.length}
                                         </td>
                                     </tr>
                                 ))}
                             </tbody>
                         </table>
-                        <Button variant="primary" onClick={clearScoreboard} fullWidth>Clear Scoreboard</Button>
+                        <div className="p-2 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+                            <Button variant="primary" onClick={clearScoreboard} fullWidth>Clear Scoreboard</Button>
+                        </div>
                     </div>
                 )}
             </div>

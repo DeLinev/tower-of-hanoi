@@ -6,7 +6,7 @@ export default function StatRow({ game } : { game: GameStatistic}) {
     
     return (
         <div
-            className="bg-gray-700/50 rounded-lg p-4 hover:bg-gray-700 transition-colors"
+            className="bg-gray-100/80 hover:bg-gray-200 dark:bg-gray-700/50 dark:hover:bg-gray-700 rounded-lg p-4 transition-colors"
         >
             <div className="flex flex-wrap items-center justify-between gap-6">
                 <div className="flex items-center gap-3">
@@ -19,28 +19,28 @@ export default function StatRow({ game } : { game: GameStatistic}) {
                 </div>
                 <div className="flex gap-6 text-sm">
                     <div>
-                        <span className="text-gray-400">Moves: </span>
-                        <span className="font-semibold">{game.movesCount}</span>
+                        <span className="text-gray-500 dark:text-gray-400">Moves: </span>
+                        <span className="font-semibold text-gray-900 dark:text-white">{game.movesCount}</span>
                     </div>
                     <div>
-                        <span className="text-gray-400">Time Elap.: </span>
-                        <span className="font-semibold">{formatTime(game.timePassed)}</span>
+                        <span className="text-gray-500 dark:text-gray-400">Time Elap.: </span>
+                        <span className="font-semibold text-gray-900 dark:text-white">{formatTime(game.timePassed)}</span>
                     </div>
                     {hasTimeLimit && (
                         <div>
-                            <span className="text-gray-400">Time Rem.: </span>
-                            <span className="font-semibold">{game.timeRemaining !== null && formatTime(game.timeRemaining)}</span>
+                            <span className="text-gray-500 dark:text-gray-400">Time Rem.: </span>
+                            <span className="font-semibold text-gray-900 dark:text-white">{game.timeRemaining !== null && formatTime(game.timeRemaining)}</span>
                         </div>
                     )}
                     {game.isGameWon && (
                         <div>
-                            <span className="text-gray-400">Efficiency: </span>
-                            <span className="font-semibold">{game.efficiency}%</span>
+                            <span className="text-gray-500 dark:text-gray-400">Efficiency: </span>
+                            <span className="font-semibold text-gray-900 dark:text-white">{game.efficiency}%</span>
                         </div>
                     )}
                     <div>
-                        <span className="text-gray-400">Disks: </span>
-                        <span className="font-semibold">{game.difficulty.disks}</span>
+                        <span className="text-gray-500 dark:text-gray-400">Disks: </span>
+                        <span className="font-semibold text-gray-900 dark:text-white">{game.difficulty.disks}</span>
                     </div>
                 </div>
             </div>

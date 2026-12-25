@@ -1,6 +1,59 @@
 @import "tailwindcss";
 
+/* Tailwind v4: drive dark mode via the .dark class on <html> instead of
+   the prefers-color-scheme media query. This enables our three-way toggle
+   (Light / Dark / System) implemented in the FOUC script and useThemeStore. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Base token layer ───────────────────────────────────────────────────── */
 :root {
+    /* Light-mode defaults */
+    background-color: theme(--color-gray-50);
+    color: theme(--color-gray-900);
+}
+
+/* Dark-mode overrides — applied when .dark is on <html> */
+.dark {
     background-color: #1F1F1F;
-    color: white;
+    color: theme(--color-white);
+}
+
+/* ── Smooth theme transition ────────────────────────────────────────────── */
+/* Only animate colour properties so layout never reflows on theme switch */
+*, *::before, *::after {
+    transition-property: background-color, border-color, color;
+    transition-duration: 150ms;
+    transition-timing-function: ease;
+}
+
+/* ── Volume slider cross-browser styling ────────────────────────────────── */
+input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    border-radius: 9999px;
+    outline: none;
+    cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #3b82f6; /* blue-500 */
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #3b82f6;
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
 }

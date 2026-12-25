@@ -6,17 +6,23 @@ export function ControlsHint() {
 
     return (
         <>
-            <ComputerDesktopIcon
+            <button
                 onMouseEnter={() => setIsOpen(true)}
                 onMouseLeave={() => setIsOpen(false)}
-                className="text-gray-300 hover:text-gray-100 transition-colors w-8 h-8"
-                title="Controls"
+                onFocus={() => setIsOpen(true)}
+                onBlur={() => setIsOpen(false)}
                 aria-label="Show controls"
-            />
+                title="Controls"
+                className="flex items-center"
+            >
+                <ComputerDesktopIcon
+                    className="text-gray-500 dark:text-gray-300 hover:text-gray-700 dark:hover:text-gray-100 transition-colors w-8 h-8"
+                />
+            </button>
 
             {isOpen && (
-                <div className="absolute right-0 top-12 w-96 p-5 bg-gray-800/95 backdrop-blur-sm border border-gray-600 rounded-lg shadow-2xl z-50">
-                    <h3 className="text-lg font-semibold text-gray-100 mb-4">Controls</h3>
+                <div className="absolute right-0 top-14 w-96 p-5 bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm border border-gray-200 dark:border-gray-600 rounded-lg shadow-2xl z-50">
+                    <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-4">Controls</h3>
 
                     <Section title="🎮 Game — Mouse">
                         <Row keys="Left click + drag" action="Drag a disk" />
@@ -49,7 +55,7 @@ export function ControlsHint() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
     return (
         <div className="mb-4 last:mb-0">
-            <h4 className="text-sm font-medium text-gray-400 mb-2 uppercase tracking-wide">{title}</h4>
+            <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wide">{title}</h4>
             <div className="space-y-1.5">{children}</div>
         </div>
     );
@@ -58,8 +64,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Row({ keys, action }: { keys: string; action: string }) {
     return (
         <div className="flex items-center justify-between gap-3">
-            <span className="text-sm text-gray-300">{action}</span>
-            <kbd className="text-xs font-mono bg-gray-700 text-gray-300 px-2 py-0.5 rounded border border-gray-600 whitespace-nowrap">
+            <span className="text-sm text-gray-700 dark:text-gray-300">{action}</span>
+            <kbd className="text-xs font-mono bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-2 py-0.5 rounded border border-gray-300 dark:border-gray-600 whitespace-nowrap">
                 {keys}
             </kbd>
         </div>
