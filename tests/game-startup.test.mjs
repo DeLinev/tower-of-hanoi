@@ -3,16 +3,21 @@ import test from "node:test";
 import { chromium } from "playwright";
 import { preview } from "vite";
 
-test("loading waits for the board without consuming game time", async t => {
+async function openGame(t, options = {}) {
     const server = await preview({ configFile: false, preview: { host: "127.0.0.1", port: 0 } });
     t.after(() => server.httpServer.close());
     const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
     t.after(() => browser.close());
-    const page = await browser.newPage({ reducedMotion: "no-preference" });
+    const page = await browser.newPage({ reducedMotion: "no-preference", ...options });
     const button = name => page.getByRole("button", { name, exact: true });
     const consent = button("Only accept necessary");
     await page.addLocatorHandler(consent, () => consent.click());
 
+    return { page, button, url: server.resolvedUrls.local[0] };
+}
+
+test("loading waits for the board without consuming game time", async t => {
+    const { page, button, url } = await openGame(t);
     // Delay each stage independently, even when idle preloading wins the race.
     const code = Promise.withResolvers();
     const textures = Promise.withResolvers();
@@ -27,7 +32,7 @@ test("loading waits for the board without consuming game time", async t => {
         await route.continue();
     });
 
-    await page.goto(server.resolvedUrls.local[0]);
+    await page.goto(url);
     await page.locator("#isTimerOn").check();
     await page.locator("#timeLimitMin").fill("2");
     await page.locator("#timeLimitSec").fill("0");
@@ -63,4 +68,50 @@ test("loading waits for the board without consuming game time", async t => {
     await page.keyboard.press("1");
     await page.keyboard.press("3");
     await page.getByText("1", { exact: true }).waitFor();
+});
+
+test("only one disk can land at a time, even during rapid drags", async t => {
+    const { page, button, url } = await openGame(t, { viewport: { width: 1200, height: 750 } });
+    await page.goto(url);
+    await page.locator("#customDisks").fill("3");
+    await page.locator("#isTimerOn").uncheck();
+    await button("Start Game").click();
+    const canvas = page.locator("canvas");
+    await canvas.waitFor();
+    await page.getByRole("status").waitFor({ state: "hidden" });
+
+    // Screen positions of the disks in the default desktop view. Dispatch
+    // consecutive drags in one frame so their animations always overlap.
+    const drag = moves => canvas.evaluate((canvas, moves) => {
+        const started = [];
+        function pointer(type, x, y) {
+            canvas.dispatchEvent(new PointerEvent(type, {
+                bubbles: true, pointerType: "mouse", pointerId: 1, clientX: x, clientY: y,
+            }));
+        }
+        for (const [x, y, target] of moves) {
+            pointer("pointerdown", x, y);
+            started.push(canvas.style.cursor === "grabbing");
+            pointer("pointermove", target, 400);
+            pointer("pointerup", target, 400);
+        }
+        return started;
+    }, moves);
+    const waitForMoves = n => page.locator(".game-stats").getByText(String(n), { exact: true }).waitFor();
+    const left = 334, middle = 600, right = 866;
+    const smallToMiddle = [right + 20, 534, middle];
+
+    assert.deepEqual(await drag([[left + 20, 488, right]]), [true]);
+    await waitForMoves(1);
+    assert.deepEqual(await drag([[left + 20, 508, middle], smallToMiddle]), [true, false]);
+    await waitForMoves(2);
+
+    // The small disk must still be on the right. Stack it on the middle
+    // tower, move it away again, then pick up the disk underneath.
+    assert.deepEqual(await drag([smallToMiddle]), [true]);
+    await waitForMoves(3);
+    assert.deepEqual(await drag([[middle + 20, 512, right]]), [true]);
+    await waitForMoves(4);
+    assert.deepEqual(await drag([[middle + 20, 532, left]]), [true]);
+    await waitForMoves(5);
 });

@@ -37,7 +37,7 @@ export type GameControlsProps = {
 export type HanoiGameProps = {
     onReady: () => void;
     onTowerSelect: (towerId: number) => void;
-    onDiskDrop: (fromTowerId: number, toTowerId: number) => void;
+    onDiskDrop: (fromTowerId: number, toTowerId: number) => boolean;
     canDropOnTower: (fromTowerId: number, toTowerId: number) => boolean;
     isGameActive: boolean;
 }
@@ -59,7 +59,7 @@ export type DiskComponentProps = {
 export type Disk3dComponentProps = DiskComponentProps & {
     targetPosition: [number, number, number];
     towerPositions: [number, number, number][];
-    onDiskDrop: (fromTowerId: number, toTowerId: number) => void;
+    onDiskDrop: (fromTowerId: number, toTowerId: number) => boolean;
     canDropOnTower: (fromTowerId: number, toTowerId: number) => boolean;
     getDropTargetY: (towerId: number) => number;
 }

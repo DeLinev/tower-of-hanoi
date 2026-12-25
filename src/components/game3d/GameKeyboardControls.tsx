@@ -9,6 +9,7 @@ export type GameKeyboardControlsProps = {
     onTowerSelect: (towerId: number) => void;
     canDropOnTower: (fromTowerId: number, toTowerId: number) => boolean;
     isGameActive: boolean;
+    isDiskBusy: () => boolean;
     towerPositions: [number, number, number][];
     getDropTargetY: (towerId: number) => number;
     focusedTower: number;
@@ -20,6 +21,7 @@ export function GameKeyboardControls({
     onTowerSelect,
     canDropOnTower,
     isGameActive,
+    isDiskBusy,
     towerPositions,
     getDropTargetY,
     focusedTower,
@@ -68,6 +70,7 @@ export function GameKeyboardControls({
     );
 
     const liftDisk = useCallback((towerId: number) => {
+        if (isDiskBusy()) return;
         const tower = stateRef.current.towers[towerId];
         if (!tower || tower.disks.length === 0) return;
 
@@ -84,7 +87,7 @@ export function GameKeyboardControls({
 
         playSound("diskPickUp");
         onSelectRef.current(towerId);
-    }, [emit]);
+    }, [emit, isDiskBusy]);
 
     const followFocus = useCallback((towerId: number) => {
         if (hoveringDiskId.current === null) return;
@@ -153,11 +156,10 @@ export function GameKeyboardControls({
     }, [isGameActive, cancelHover]);
 
     useEffect(() => {
-        if (gameState.movesCount === 0 && hoveringFrom.current !== null) {
-            hoveringFrom.current = null;
-            hoveringDiskId.current = null;
-        }
-    }, [gameState.movesCount]);
+        // Reset can replace the board even when the move count was already zero.
+        hoveringFrom.current = null;
+        hoveringDiskId.current = null;
+    }, [gameState.towers]);
 
     useEffect(() => {
         const handleKey = (e: KeyboardEvent) => {

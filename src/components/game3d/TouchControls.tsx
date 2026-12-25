@@ -16,6 +16,7 @@ export type DropPreview = { from: number; to: number | null };
 type Props = Omit<HanoiGameProps, "onReady" | "onDiskDrop"> & {
     controlsRef: RefObject<OrbitControls | null>;
     drag: RefObject<TouchDrag | null>;
+    isDiskBusy: () => boolean;
     onPreview: (preview: DropPreview | null) => void;
     positions: [number, number, number][];
     getDropTargetY: (id: number) => number;
@@ -132,6 +133,7 @@ export function TouchControls(props: Props) {
             if (!isGameActive) return;
             const { onTowerSelect, canDropOnTower } = latest.current;
             if (gesture?.mode === "pending" && gesture.hit && point.distanceTo(gesture.start) < TAP_SLOP) {
+                if (latest.current.isDiskBusy()) return;
                 const id = gesture.hit.id;
                 const selected = useGameStateStore.getState().gameState.selectedTower;
                 if (selected === null && towers[id].disks.length) playSound("diskPickUp");
@@ -164,6 +166,7 @@ export function TouchControls(props: Props) {
             const previous = pointers.get(e.pointerId);
 
             if (e.type === "pointerdown") {
+                if (!gesture && latest.current.isDiskBusy()) return;
                 canvas.setPointerCapture(e.pointerId);
                 pointers.set(e.pointerId, point);
                 if (pointers.size === 1) {
@@ -196,6 +199,7 @@ export function TouchControls(props: Props) {
                 if (point.distanceTo(gesture.start) < TAP_SLOP) return;
                 const { hit } = gesture;
                 if (hit?.diskId !== undefined) {
+                    if (latest.current.isDiskBusy()) return;
                     gesture = { mode: "disk", from: hit.id };
                     drag.current = { diskId: hit.diskId, position: new Vector3() };
                     playSound("diskPickUp");

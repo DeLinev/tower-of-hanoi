@@ -1,4 +1,4 @@
-import { useMemo, useRef, useEffect, useCallback } from "react";
+import { useMemo, useRef, useEffect, useLayoutEffect, useCallback } from "react";
 import type { TouchDrag } from "./TouchControls";
 import type { Disk3dComponentProps } from "../../types/ui.types";
 import * as THREE from "three";
@@ -24,6 +24,7 @@ type Phase = "idle" | "dragging" | "animating" | "hovering" | "shaking";
 export default function Disk3d({
     disk,
     touchDrag,
+    movingDisk,
     towerId,
     isTopDisk,
     isGameActive,
@@ -32,7 +33,10 @@ export default function Disk3d({
     onDiskDrop,
     canDropOnTower,
     getDropTargetY,
-}: Disk3dComponentProps & { touchDrag: React.RefObject<TouchDrag | null> }) {
+}: Disk3dComponentProps & {
+    touchDrag: React.RefObject<TouchDrag | null>;
+    movingDisk: React.RefObject<number | null>;
+}) {
     const meshRef = useRef<THREE.Mesh>(null!);
     const phase = useRef<Phase>("idle");
 
@@ -40,7 +44,7 @@ export default function Disk3d({
     const dragPos = useRef(new THREE.Vector3());
     const waypoints = useRef<THREE.Vector3[]>([]);
     const wpIndex = useRef(0);
-    const onAnimDone = useRef<(() => void) | null>(null);
+    const onAnimDone = useRef<(() => boolean) | null>(null);
 
     const hoverTarget = useRef(new THREE.Vector3());
     const shakeStart = useRef(0);
@@ -54,18 +58,16 @@ export default function Disk3d({
 
     const { camera, gl } = useThree();
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         idleTarget.current.set(...targetPosition);
-        // A targetPosition change during hover means the store moved this disk
-        // externally (game reset). The hover is now stale — snap to idle.
-        if (phase.current === "hovering" || phase.current === "shaking") {
+        return () => {
+            // A new board, pause or unmount invalidates any unfinished drag.
+            cleanupDrag.current?.();
             phase.current = "idle";
-        }
-    }, [targetPosition]);
-
-    useEffect(() => {
-        return () => { cleanupDrag.current?.(); };
-    }, []);
+            onAnimDone.current = null;
+            if (movingDisk.current === disk.id) movingDisk.current = null;
+        };
+    }, [disk.id, movingDisk, targetPosition, isGameActive]);
 
     // GameKeyboardControls dispatches granular events per interaction step.
     // Each Disk3d instance filters by its own disk.id.
@@ -75,6 +77,7 @@ export default function Disk3d({
         const onLift = (e: Event) => {
             if (!isMe(e) || phase.current !== "idle") return;
             const { targetX, liftY } = (e as CustomEvent).detail;
+            movingDisk.current = disk.id;
             hoverTarget.current.set(targetX, liftY, 0);
             phase.current = "hovering";
         };
@@ -120,7 +123,7 @@ export default function Disk3d({
             window.removeEventListener("kb-disk-cancel", onCancel);
             window.removeEventListener("kb-disk-shake", onShake);
         };
-    }, [disk.id, onDiskDrop]);
+    }, [disk.id, movingDisk, onDiskDrop]);
 
     const screenToWorld = useCallback(
         (sx: number, sy: number): THREE.Vector3 | null => {
@@ -152,9 +155,10 @@ export default function Disk3d({
     const handlePointerDown = useCallback(
         (e: ThreeEvent<PointerEvent>) => {
             if (e.nativeEvent.pointerType === "touch" || !isTopDisk || !isGameActive || phase.current !== "idle") return;
-            if (e.nativeEvent.button !== 0) return;
+            if (e.nativeEvent.button !== 0 || movingDisk.current !== null || touchDrag.current) return;
             e.stopPropagation();
 
+            movingDisk.current = disk.id;
             phase.current = "dragging";
             playSound("diskPickUp");
 
@@ -202,8 +206,9 @@ export default function Disk3d({
                     wpIndex.current = 0;
                     phase.current = "animating";
                     onAnimDone.current = () => {
-                        playSound("diskDrop");
-                        onDiskDrop(towerId, nearest);
+                        const accepted = onDiskDrop(towerId, nearest);
+                        if (accepted) playSound("diskDrop");
+                        return accepted;
                     };
                 } else {
                     waypoints.current = [new THREE.Vector3(...targetPosition)];
@@ -228,7 +233,7 @@ export default function Disk3d({
 
             try { canvas.setPointerCapture(e.nativeEvent.pointerId); } catch { /* ok */ }
         },
-        [isTopDisk, isGameActive, towerId, towerPositions,
+        [disk.id, movingDisk, touchDrag, isTopDisk, isGameActive, towerId, towerPositions,
          canDropOnTower, onDiskDrop, getDropTargetY,
          targetPosition, screenToWorld, findNearestTower, gl],
     );
@@ -259,9 +264,13 @@ export default function Disk3d({
                 pos.set(x, THREE.MathUtils.lerp(clearance, y, fall * fall), z);
                 if (fall === 1) {
                     touchDrag.current = null;
-                    idleTarget.current.copy(pos);
-                    playSound("diskDrop");
-                    onDiskDrop(towerId, to);
+                    movingDisk.current = disk.id;
+                    if (onDiskDrop(towerId, to)) {
+                        idleTarget.current.copy(pos);
+                        playSound("diskDrop");
+                    } else {
+                        movingDisk.current = null;
+                    }
                 }
             }
             return;
@@ -277,7 +286,6 @@ export default function Disk3d({
 
             case "animating": {
                 const wp = waypoints.current[wpIndex.current];
-                if (!wp) { phase.current = "idle"; break; }
 
                 pos.lerp(wp, t);
 
@@ -287,11 +295,10 @@ export default function Disk3d({
 
                     if (wpIndex.current >= waypoints.current.length) {
                         phase.current = "idle";
-                        // Sync idle target to final position so the idle lerp
-                        // doesn't drift for one frame before the useEffect
-                        // catches the new targetPosition from the store.
-                        idleTarget.current.copy(pos);
-                        onAnimDone.current?.();
+                        // Only a move accepted by the store gets a new resting position.
+                        // A return or rejected drop leaves the original target intact.
+                        if (onAnimDone.current?.()) idleTarget.current.copy(pos);
+                        else movingDisk.current = null;
                         onAnimDone.current = null;
                     }
                 }

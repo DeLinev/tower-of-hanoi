@@ -38,13 +38,14 @@ export function useGame(
 
     function handleDiskDrop(from: number, to: number) {
         // An animation from the previous board can finish after a reset.
-        if (!clock.current.isRunning || useGameStateStore.getState().gameState.towers !== gameState.towers) return;
+        if (!clock.current.isRunning || useGameStateStore.getState().gameState.towers !== gameState.towers) return false;
         const next = moveDisk(from, to);
         if (next?.isGameWon) {
             timer.pause();
             playSound("victory");
             onGameComplete(gameResult(next, clock.current.timePassed, clock.current.timeRemaining));
         }
+        return next !== null;
     }
 
     function handleTowerSelect(id: number) {

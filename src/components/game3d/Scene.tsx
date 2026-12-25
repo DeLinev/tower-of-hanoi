@@ -103,6 +103,10 @@ export function Scene({ onReady, onTowerSelect, onDiskDrop, canDropOnTower, isGa
     const gameState = useGameStateStore(s => s.gameState);
 
     const drag = useRef<TouchDrag | null>(null);
+    // Input can arrive twice before React renders. Reserve the board synchronously
+    // until the landing is reflected in the tower positions.
+    const movingDisk = useRef<number | null>(null);
+    const isDiskBusy = useCallback(() => movingDisk.current !== null || drag.current !== null, []);
     const [preview, setPreview] = useState<DropPreview | null>(null);
     const source = preview?.from ?? gameState.selectedTower;
     const [resetView, setResetView] = useState(0);
@@ -212,6 +216,7 @@ export function Scene({ onReady, onTowerSelect, onDiskDrop, canDropOnTower, isGa
                 <TouchControls
                     controlsRef={controlsRef}
                     drag={drag}
+                    isDiskBusy={isDiskBusy}
                     onPreview={setPreview}
                     positions={towerPositions}
                     getDropTargetY={getDropTargetY}
@@ -231,6 +236,7 @@ export function Scene({ onReady, onTowerSelect, onDiskDrop, canDropOnTower, isGa
                 />
 
                 <GameKeyboardControls
+                    isDiskBusy={isDiskBusy}
                     onTowerSelect={onTowerSelect}
                     canDropOnTower={canDropOnTower}
                     isGameActive={isGameActive}
@@ -250,7 +256,7 @@ export function Scene({ onReady, onTowerSelect, onDiskDrop, canDropOnTower, isGa
                             key={tower.id}
                             tower={tower}
                             position={towerPositions[tower.id]}
-                            onClick={() => onTowerSelect(tower.id)}
+                            onClick={() => { if (!isDiskBusy()) onTowerSelect(tower.id); }}
                             isSelected={source === tower.id}
                             allowed={source === null || source === tower.id || !isGameActive
                                 ? null : canDropOnTower(source, tower.id)}
@@ -263,6 +269,7 @@ export function Scene({ onReady, onTowerSelect, onDiskDrop, canDropOnTower, isGa
                         <Disk3d
                             key={disk.id}
                             touchDrag={drag}
+                            movingDisk={movingDisk}
                             disk={disk}
                             towerId={towerId}
                             isTopDisk={isTopDisk}
