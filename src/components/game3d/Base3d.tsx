@@ -12,8 +12,9 @@ export default function Base3d({ position = [0, 0, 0] }: { position?: [number, n
             <boxGeometry args={[baseWidth, baseHeight, baseDepth]} />
             <meshStandardMaterial
                 {...textures}
-                color="#6b4226"
-                roughness={0.75}
+                color="#ffecd8"
+                roughness={1}
+                normalScale={[0.45, 0.45]}
                 metalness={0.0}
                 envMapIntensity={0.3}
             />

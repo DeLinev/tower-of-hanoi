@@ -343,11 +343,11 @@ export default function Disk3d({
             <meshPhysicalMaterial
                 {...textures}
                 color={color}
-                roughness={0.35}
+                roughness={0.85}
                 metalness={0.0}
-                clearcoat={0.6}
-                clearcoatRoughness={0.15}
-                envMapIntensity={0.8}
+                clearcoat={0.25}
+                clearcoatRoughness={0.3}
+                envMapIntensity={0.95}
                 side={THREE.DoubleSide}
             />
         </mesh>

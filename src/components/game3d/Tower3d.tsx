@@ -12,9 +12,9 @@ export default function Tower3d({ position, onClick, isSelected, isFocused }: Ex
     const towerHeight = 10;
     const [x, y, z] = position;
 
-    const rodColor = isSelected ? "#c0c8d0" : "#8a9199";
-    const rodMetalness = 0.85;
-    const rodRoughness = isSelected ? 0.18 : 0.28;
+    const rodColor = isSelected ? "#ffe1a0" : "#e0e4eb";
+    const rodMetalness = 0.9;
+    const rodRoughness = isSelected ? 0.65 : 0.95;
 
     const textures = useMetalTextures();
 

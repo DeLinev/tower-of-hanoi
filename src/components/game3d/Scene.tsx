@@ -7,23 +7,49 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { getDisk3dThickness } from "../../constants/game.constants";
 import { QUALITY } from "../../constants/quality.constants";
 import * as THREE from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import Tower3d from "./Tower3d";
 import Disk3d from "./Disk3d";
 import Base3d from "./Base3d";
 import { KeyboardControls } from "./KeyboardControls";
 import { GameKeyboardControls } from "./GameKeyboardControls";
 
+// Broad studio panels produce continuous highlights on curved surfaces.
+// They are baked once into the reflection map and never drawn in the game.
+function studioReflections(gl: THREE.WebGLRenderer) {
+    const studio = new THREE.Scene();
+    studio.background = new THREE.Color(0.22, 0.23, 0.25);
+    const plane = new THREE.PlaneGeometry();
+
+    function panel(position: THREE.Vector3Tuple, width: number, height: number, color: string, intensity: number) {
+        const material = new THREE.MeshBasicMaterial({
+            color: new THREE.Color(color).multiplyScalar(intensity),
+        });
+        const light = new THREE.Mesh(plane, material);
+        light.position.set(...position);
+        light.scale.set(width, height, 1);
+        light.lookAt(0, 0, 0);
+        studio.add(light);
+        return material;
+    }
+
+    const panels = [
+        panel([-5, 3, 4], 4, 9, "#fff1de", 5),
+        panel([5, 1, 2], 1.5, 8, "#e1efff", 3),
+        panel([-1, 7, -3], 9, 3, "#edf4ff", 3.5),
+    ];
+    const generator = new THREE.PMREMGenerator(gl);
+    const target = generator.fromScene(studio, 0.04, 0.1, 100, { size: 128 });
+    generator.dispose();
+    plane.dispose();
+    panels.forEach(material => material.dispose());
+    return target;
+}
+
 function Lights() {
     const { gl, scene } = useThree();
 
-    // Generate reflections locally so a network failure cannot hide the board.
     useEffect(() => {
-        const room = new RoomEnvironment();
-        const generator = new THREE.PMREMGenerator(gl);
-        const target = generator.fromScene(room, 0, 0.1, 100, { size: 128 });
-        room.dispose();
-        generator.dispose();
+        const target = studioReflections(gl);
 
         const previous = scene.environment;
         scene.environment = target.texture;
@@ -35,28 +61,26 @@ function Lights() {
 
     return (
         <group>
-            <spotLight
-                position={[-30, 25, 20]}
-                angle={0.3}
-                penumbra={0.8}
-                decay={0}
-                intensity={Math.PI * 0.9}
-                color="#fff5e6"
+            {/* A single shadow map spans all three towers, including lifted disks. */}
+            <directionalLight
+                position={[-30, 42, 22]}
+                intensity={2.8}
+                color="#fff0dc"
                 castShadow
                 shadow-mapSize-width={QUALITY.shadowMapSize}
                 shadow-mapSize-height={QUALITY.shadowMapSize}
-                shadow-bias={-0.0001}
-                shadow-normalBias={0.02}
+                shadow-bias={-0.0002}
+                shadow-normalBias={0.035}
+                shadow-radius={6}
                 shadow-camera-near={1}
-                shadow-camera-far={80}
-                shadow-camera-left={-40}
-                shadow-camera-right={40}
-                shadow-camera-top={30}
-                shadow-camera-bottom={-10}
+                shadow-camera-far={90}
+                shadow-camera-left={-32}
+                shadow-camera-right={32}
+                shadow-camera-top={38}
+                shadow-camera-bottom={-28}
             />
-            <directionalLight position={[25, 10, -15]} intensity={0.6} color="#cce0ff" />
-            <pointLight position={[0, 18, -20]} intensity={0.8} color="#ffffff" />
-            <ambientLight intensity={0.35} />
+            <hemisphereLight args={["#e7efff", "#e0a27a", 0.55]} />
+            <directionalLight position={[20, 12, -22]} intensity={0.5} color="#cde3ff" />
         </group>
     );
 }
@@ -159,7 +183,7 @@ export function Scene({ onReady, onTowerSelect, onDiskDrop, canDropOnTower, isGa
 
     return (
         <Canvas
-            shadows
+            shadows="percentage"
             camera={{
                 position: [0, 5, 60],
                 fov: 35,
@@ -196,10 +220,10 @@ export function Scene({ onReady, onTowerSelect, onDiskDrop, canDropOnTower, isGa
 
             <ContactShadows
                 position={[0, 0.26, 0]}
-                opacity={0.35}
+                opacity={0.8}
                 scale={60}
-                blur={2.5}
-                far={15}
+                blur={0.8}
+                far={5}
                 resolution={512}
             />
 
