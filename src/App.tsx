@@ -1,12 +1,13 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import CookiePopup from "./components/common/CookiePopup";
-import { GamePage } from "./pages/GamePage";
 import NotFoundPage from "./pages/NotFoundPage";
 import ScoreboardPage from "./pages/ScoreboardPage";
 import ScorePage from "./pages/ScorePage";
 import { StartPage } from "./pages/StartPage"
 import { Route, Routes } from "react-router-dom";
 import { useThemeStore } from "./stores/useThemeStore";
+
+const GamePage = lazy(() => import("./pages/GamePage"));
 
 function App() {
   const { theme, setTheme } = useThemeStore();
@@ -30,7 +31,11 @@ function App() {
 
       <Routes>
         <Route path="/" element={<StartPage />} />
-        <Route path="/game" element={<GamePage />} />
+        <Route path="/game" element={
+          <Suspense fallback={<p role="status">Loading game…</p>}>
+            <GamePage />
+          </Suspense>
+        } />
         <Route path="/scoreboard" element={<ScoreboardPage />} />
         <Route path="/score/:nickname" element={<ScorePage />} />
         <Route path="/not-found" element={<NotFoundPage />} />

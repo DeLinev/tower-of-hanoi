@@ -122,7 +122,10 @@ export function StartPage() {
                                         {...register("timeLimitSec", {
                                             required: true,
                                             min: { value: 0, message: "Seconds time limit should not be negative." },
-                                            max: { value: 60, message: "Seconds time limit should not exceed 59 seconds." },
+                                            max: { value: 59, message: "Seconds time limit should not exceed 59 seconds." },
+                                            validate: (seconds, values) =>
+                                                !values.isTimerOn || values.timeLimitMin > 0 || seconds > 0 ||
+                                                "Choose a time limit of at least one second.",
                                             valueAsNumber: true
                                         })}
                                     />

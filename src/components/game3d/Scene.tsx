@@ -2,11 +2,12 @@ import { Suspense, useMemo, useRef, useState, useCallback, useEffect } from "rea
 import { useGameStateStore } from "../../stores/useGameStateStore";
 import type { HanoiGameProps } from "../../types/ui.types";
 import { Canvas, useThree } from "@react-three/fiber";
-import { ContactShadows, Environment, OrbitControls } from "@react-three/drei";
+import { ContactShadows, OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { getDisk3dThickness } from "../../constants/game.constants";
 import { QUALITY } from "../../constants/quality.constants";
 import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import Tower3d from "./Tower3d";
 import Disk3d from "./Disk3d";
 import Base3d from "./Base3d";
@@ -14,6 +15,24 @@ import { KeyboardControls } from "./KeyboardControls";
 import { GameKeyboardControls } from "./GameKeyboardControls";
 
 function Lights() {
+    const { gl, scene } = useThree();
+
+    // Generate reflections locally so a network failure cannot hide the board.
+    useEffect(() => {
+        const room = new RoomEnvironment();
+        const generator = new THREE.PMREMGenerator(gl);
+        const target = generator.fromScene(room);
+        room.dispose();
+        generator.dispose();
+
+        const previous = scene.environment;
+        scene.environment = target.texture;
+        return () => {
+            scene.environment = previous;
+            target.dispose();
+        };
+    }, [gl, scene]);
+
     return (
         <group>
             <spotLight
@@ -164,7 +183,6 @@ export function Scene({ onTowerSelect, onDiskDrop, canDropOnTower, isGameActive 
             {import.meta.env.DEV && <axesHelper args={[15]} />}
 
             <Lights />
-            <Environment preset="apartment" background={false} />
 
             <ContactShadows
                 position={[0, 0.26, 0]}
@@ -177,7 +195,6 @@ export function Scene({ onTowerSelect, onDiskDrop, canDropOnTower, isGameActive 
 
             <GameKeyboardControls
                 onTowerSelect={onTowerSelect}
-                onDiskDrop={onDiskDrop}
                 canDropOnTower={canDropOnTower}
                 isGameActive={isGameActive}
                 towerPositions={towerPositions}

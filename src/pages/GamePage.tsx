@@ -10,33 +10,21 @@ import { useGameSettingsStore } from "../stores/useGameSettingsStore";
 import { useScoreboardStore } from "../stores/useScoreboardStore";
 import { Scene } from "../components/game3d/Scene";
 
-export function GamePage() {
+export default function GamePage() {
     const { difficulty } = useGameSettingsStore();
     const { addRecord } = useScoreboardStore();
     const [currentPlayer] = useLocalStorage<string>("currentPlayer", "Player1");
 
-    const handleGameComplete = (movesCount: number, timePassed: number, timeRemaining: number | null, isGameWon: boolean) => {
-        const minMoves = Math.pow(2, difficulty.disks) - 1;
-        const efficiency = Math.round((minMoves / movesCount) * 100);
+    const [gameStats, setGameStats] = useState<GameStatistic | null>(null);
 
-        const newGameStats: GameStatistic = {
-            movesCount,
-            timePassed,
-            timeRemaining,
-            difficulty: difficulty,
-            minMoves,
-            efficiency,
-            isGameWon
-        };
-
-        setGameStats(newGameStats);
-        addRecord(newGameStats, currentPlayer);
-        setShowModal(true);
-    }
+    const handleGameComplete = (result: GameStatistic) => {
+        setGameStats(result);
+        addRecord(result, currentPlayer);
+    };
 
     const handlePlayAgain = () => {
         resetGame();
-        setShowModal(false);
+        setGameStats(null);
     }
 
     const {
@@ -52,9 +40,6 @@ export function GamePage() {
         resumeGame,
     } = useGame(difficulty, handleGameComplete);
 
-    const [showModal, setShowModal] = useState(false);
-    const [gameStats, setGameStats] = useState<GameStatistic | null>(null);
-    
     return (
         <Layout>
             <GameControls
@@ -67,7 +52,7 @@ export function GamePage() {
             />
 
             <div className="w-full h-full">
-                <Scene 
+                <Scene
                     onTowerSelect={handleTowerSelect}
                     onDiskDrop={handleDiskDrop}
                     canDropOnTower={canDropOnTower}
@@ -75,10 +60,10 @@ export function GamePage() {
                 />
             </div>
 
-            {showModal &&
+            {gameStats &&
                 <Portal>
                     <ResultsPage
-                        gameStatistic={gameStats!}
+                        gameStatistic={gameStats}
                         onPlayAgain={handlePlayAgain}
                     />
                 </Portal>

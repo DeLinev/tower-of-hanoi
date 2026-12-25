@@ -1,139 +1,75 @@
-import { useCallback, useEffect } from "react";
-import type { Difficulty } from "../types/game.types";
-import { useGameValidation } from "./useGameValidation";
-import { useTimer } from "./useTimer";
-import { useTowerSelection } from "./useTowerSelection";
-import { useGameStateStore } from "../stores/useGameStateStore";
+import { useEffect, useRef } from "react";
+import { canMove, canSelectTower } from "../game/rules";
+import { gameResult } from "../game/statistics";
 import { playSound } from "../stores/useAudioStore";
+import { useGameStateStore } from "../stores/useGameStateStore";
+import type { Difficulty, GameStatistic } from "../types/game.types";
+import { useTimer } from "./useTimer";
 
-export function useGame(difficulty: Difficulty, onGameComplete: (movesCount: number, timePassed: number, remainingTime: number | null, isGameWon: boolean) => void) {
-    const diskCount = difficulty.disks;
-    
-    const gameState = useGameStateStore(state => state.gameState);
-    
-    const initializeGame = useGameStateStore(state => state.initializeGame);
-    const selectTower = useGameStateStore(state => state.selectTower);
-    const moveDisk = useGameStateStore(state => state.moveDisk);
-    const setGameWon = useGameStateStore(state => state.setGameWon);
-    const resetGameState = useGameStateStore(state => state.resetGame);
-    
-    const handleTimeUp = useCallback(() => {
+export function useGame(difficulty: Difficulty, onGameComplete: (result: GameStatistic) => void) {
+    const { gameState, selectTower, moveDisk, setGameLost, resetGame } = useGameStateStore();
+    const timeLimit = difficulty.isTimerOn ? difficulty.timeLimit : null;
+    const timer = useTimer(true, timeLimit, () => {
+        const lost = setGameLost();
+        if (!lost) return;
         playSound("timeUp");
-        onGameComplete?.(gameState.movesCount, difficulty.timeLimit!, 0, false);
-    }, [onGameComplete, difficulty.timeLimit, gameState.movesCount]);
+        onGameComplete(gameResult(lost, timer.timePassed, 0));
+    });
 
-    const validation = useGameValidation();
-    const timer = useTimer(true, difficulty.timeLimit, handleTimeUp); 
-    const selection = useTowerSelection();
-    
     useEffect(() => {
-        initializeGame(difficulty);
-    }, [difficulty, initializeGame]);
+        resetGame(difficulty);
+    }, [difficulty, resetGame]);
 
-    const isGameActive = !gameState.isGameWon && !gameState.isGameLost && timer.isRunning;
+    const finished = gameState.isGameWon || gameState.isGameLost;
+    const isGameActive = !finished && timer.isRunning;
 
-    const executeMove = useCallback((fromTowerId: number, toTowerId: number) => {
-        moveDisk(fromTowerId, toTowerId);
+    // Drops finish asynchronously. Use the current clock even if a second
+    // ticked or the user paused during the animation.
+    const clock = useRef(timer);
+    clock.current = timer;
 
-        const updatedTowers = gameState.towers.map(tower => ({
-            ...tower,
-            disks: [...tower.disks]
-        }));
-        const fromTower = updatedTowers.find(t => t.id === fromTowerId)!;
-        const toTower = updatedTowers.find(t => t.id === toTowerId)!;
-        const disk = fromTower.disks.pop()!;
-        toTower.disks.push(disk);
+    function canDropOnTower(from: number, to: number) {
+        return isGameActive && canMove(gameState, from, to);
+    }
 
-        const isWon = validation.checkWin(updatedTowers, diskCount);
-        if (isWon) {
-            setGameWon();
+    function handleDiskDrop(from: number, to: number) {
+        // An animation from the previous board can finish after a reset.
+        if (!clock.current.isRunning || useGameStateStore.getState().gameState.towers !== gameState.towers) return;
+        const next = moveDisk(from, to);
+        if (next?.isGameWon) {
             timer.pause();
             playSound("victory");
-            onGameComplete?.(gameState.movesCount + 1, timer.timePassed, timer.timeRemaining, true);
+            onGameComplete(gameResult(next, clock.current.timePassed, clock.current.timeRemaining));
         }
-    }, [gameState.towers, gameState.movesCount, moveDisk, setGameWon, timer, onGameComplete, validation, diskCount]);
+    }
 
-    const canDropOnTower = useCallback((fromTowerId: number, toTowerId: number): boolean => {
-        if (!isGameActive) return false;
-        if (fromTowerId === toTowerId) return false;
-
-        const fromTower = gameState.towers.find(t => t.id === fromTowerId);
-        const toTower = gameState.towers.find(t => t.id === toTowerId);
-        if (!fromTower || !toTower) return false;
-
-        return validation.canMoveDisk(fromTower, toTower);
-    }, [isGameActive, gameState.towers, validation]);
-
-    const handleDiskDrop = useCallback((fromTowerId: number, toTowerId: number) => {
+    function handleTowerSelect(id: number) {
         if (!isGameActive) return;
-        if (fromTowerId === toTowerId) return;
-
-        const fromTower = gameState.towers.find(t => t.id === fromTowerId);
-        const toTower = gameState.towers.find(t => t.id === toTowerId);
-        if (!fromTower || !toTower) return;
-        if (!validation.canMoveDisk(fromTower, toTower)) return;
-
-        executeMove(fromTowerId, toTowerId);
-        selection.deselectTower();
-    }, [isGameActive, gameState.towers, validation, executeMove, selection]);
-
-    const handleTowerSelect = (towerId: number) => {
-        if (!isGameActive) return;
-
-        const selectedTowerObj = gameState.towers.find(t => t.id === towerId);
-
-        if (selection.selectedTower === null) {
-            if (validation.canSelectTower(selectedTowerObj!)) {
-                selection.selectTower(towerId);
-                selectTower(towerId);
-            }
+        const from = gameState.selectedTower;
+        if (from === null) {
+            if (canSelectTower(gameState.towers[id])) selectTower(id);
+        } else if (canDropOnTower(from, id)) {
+            handleDiskDrop(from, id);
         } else {
-            const currentSelectedTowerObj = gameState.towers.find(t => t.id === selection.selectedTower);
-
-            if (selection.selectedTower === towerId) {
-                selection.deselectTower();
-                selectTower(null);
-                return;
-            }
-
-            if (validation.canMoveDisk(currentSelectedTowerObj!, selectedTowerObj!)) {
-                executeMove(selection.selectedTower, towerId);
-                selection.deselectTower();
-            } else {
-                selection.deselectTower();
-                selectTower(null);
-            }
+            selectTower(null);
         }
     }
-
-    const resetGame = () => {
-        resetGameState(difficulty);
-        timer.reset();
-        timer.start();
-        selection.deselectTower();
-    };
-
-    const pauseGame = () => {
-        timer.pause();
-    }
-
-    const resumeGame = () => {
-        if (!gameState.isGameWon && !gameState.isGameLost) {
-            timer.start();
-        }
-    };
 
     return {
         timePassed: timer.timePassed,
         timeRemaining: timer.timeRemaining,
         isTimerRunning: timer.isRunning,
-        isTimeUp: timer.isTimeUp,
         isGameActive,
         handleTowerSelect,
         handleDiskDrop,
         canDropOnTower,
-        resetGame,
-        pauseGame,
-        resumeGame,
-    }
+        resetGame: () => {
+            resetGame(difficulty);
+            timer.restart();
+        },
+        pauseGame: timer.pause,
+        resumeGame: () => {
+            if (!finished) timer.start();
+        },
+    };
 }
