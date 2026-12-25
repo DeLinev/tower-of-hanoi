@@ -1,10 +1,10 @@
 import type { Tower } from "../types/game.types";
 
-function canSelectTower(tower: Tower) {
+export function canSelectTower(tower: Tower) {
     return tower.disks.length > 0;
 }
 
-function canMoveDisk(fromT: Tower, toT: Tower) {
+export function canMoveDisk(fromT: Tower, toT: Tower) {
     if (fromT.disks.length === 0) return false;
     if (toT.disks.length === 0) return true;
 
@@ -14,7 +14,7 @@ function canMoveDisk(fromT: Tower, toT: Tower) {
     return targetDisk!.size > movingDisk!.size;
 }
 
-function checkWin(towers: Tower[], maxDiskCount: number) {
+export function checkWin(towers: Tower[], maxDiskCount: number) {
     if (towers.length === 0) return false;
 
     const lastTower = towers.at(-1);
@@ -22,7 +22,7 @@ function checkWin(towers: Tower[], maxDiskCount: number) {
     return lastTower!.disks.length === maxDiskCount;
 }
 
-function getMinMoves(disksCount: number) {
+export function getMinMoves(disksCount: number) {
     return Math.pow(2, disksCount) - 1;
 }
 
