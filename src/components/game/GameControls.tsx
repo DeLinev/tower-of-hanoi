@@ -5,7 +5,10 @@ import { Card } from "../common/Card";
 import { useGameStateStore } from "../../stores/useGameStateStore";
 import type { GameControlsProps } from "../../types/ui.types";
 
-export function GameControls({ timePassed, timeRemaining, isTimerRunning, onReset, onPause, onResume, className }: GameControlsProps) {
+export function GameControls({
+    timePassed, timeRemaining, isTimerRunning, isLoading = false,
+    onReset, onPause, onResume, className,
+}: GameControlsProps) {
     const navigate = useNavigate();
     const movesCount = useGameStateStore(state => state.gameState.movesCount);
     
@@ -29,12 +32,12 @@ export function GameControls({ timePassed, timeRemaining, isTimerRunning, onRese
                     </div>
 
                     <div className="flex gap-2">
-                        <Button variant="secondary" size="small" onClick={onReset}>
+                        <Button variant="secondary" size="small" onClick={onReset} disabled={isLoading}>
                             Reset
                         </Button>
                         {
-                            isTimerRunning ?
-                            <Button variant="secondary" size="small" onClick={onPause}>
+                            isLoading || isTimerRunning ?
+                            <Button variant="secondary" size="small" onClick={onPause} disabled={isLoading}>
                                 Pause
                             </Button>
                             :

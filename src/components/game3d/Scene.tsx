@@ -1,7 +1,7 @@
 import { Suspense, useMemo, useRef, useState, useCallback, useEffect } from "react";
 import { useGameStateStore } from "../../stores/useGameStateStore";
 import type { HanoiGameProps } from "../../types/ui.types";
-import { Canvas, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { getDisk3dThickness } from "../../constants/game.constants";
@@ -84,7 +84,17 @@ function CameraReset({ controlsRef }: { controlsRef: React.RefObject<OrbitContro
     return null;
 }
 
-export function Scene({ onTowerSelect, onDiskDrop, canDropOnTower, isGameActive }: HanoiGameProps) {
+// Mounted inside the materials' Suspense boundary. R3F runs useFrame before
+// drawing, so the second call is the first one with a completed board frame.
+function FirstBoardFrame({ onReady }: Pick<HanoiGameProps, "onReady">) {
+    const frames = useRef(0);
+    useFrame(() => {
+        if (frames.current < 2 && ++frames.current === 2) onReady();
+    });
+    return null;
+}
+
+export function Scene({ onReady, onTowerSelect, onDiskDrop, canDropOnTower, isGameActive }: HanoiGameProps) {
     const controlsRef = useRef<OrbitControlsImpl>(null);
     const gameState = useGameStateStore(s => s.gameState);
 
@@ -205,6 +215,7 @@ export function Scene({ onTowerSelect, onDiskDrop, canDropOnTower, isGameActive 
             />
 
             <Suspense fallback={null}>
+                <FirstBoardFrame onReady={onReady} />
                 <Base3d />
 
                 {gameState.towers.map((tower) => (

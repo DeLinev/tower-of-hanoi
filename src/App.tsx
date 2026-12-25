@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
+import { GamePageSkeleton } from "./components/game/GameLoading";
 import CookiePopup from "./components/common/CookiePopup";
 import NotFoundPage from "./pages/NotFoundPage";
 import ScoreboardPage from "./pages/ScoreboardPage";
@@ -33,7 +34,7 @@ function App() {
       <Routes>
         <Route path="/" element={<StartPage />} />
         <Route path="/game" element={
-          <Suspense fallback={<p role="status">Loading game…</p>}>
+          <Suspense fallback={<GamePageSkeleton />}>
             <GamePage />
           </Suspense>
         } />

@@ -1,0 +1,34 @@
+.game-shimmer {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .game-shimmer {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .game-shimmer::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(105deg, transparent 15%, rgb(255 255 255 / 35%), transparent 85%);
+        animation: game-shimmer 1.3s ease-in-out infinite;
+    }
+
+    .loading-disk {
+        animation: transfer-disk 1.35s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes game-shimmer {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+}
+
+@keyframes transfer-disk {
+    0%, 8% { transform: translate(0, 0); }
+    30% { transform: translate(0, -30px); }
+    65% { transform: translate(100px, -30px); }
+    92%, 100% { transform: translate(100px, 24px); }
+}

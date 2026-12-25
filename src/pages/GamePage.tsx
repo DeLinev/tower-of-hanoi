@@ -1,4 +1,5 @@
 import { Layout } from "../components/layout/Layout";
+import { BoardLoader } from "../components/game/GameLoading";
 import { GameControls } from "../components/game/GameControls";
 import { useGame } from "../hooks/useGame";
 import { useState } from "react";
@@ -15,6 +16,7 @@ export default function GamePage() {
     const { addRecord } = useScoreboardStore();
     const [currentPlayer] = useLocalStorage<string>("currentPlayer", "Player1");
 
+    const [boardReady, setBoardReady] = useState(false);
     const [gameStats, setGameStats] = useState<GameStatistic | null>(null);
 
     const handleGameComplete = (result: GameStatistic) => {
@@ -38,11 +40,17 @@ export default function GamePage() {
         resetGame,
         pauseGame,
         resumeGame,
-    } = useGame(difficulty, handleGameComplete);
+    } = useGame(difficulty, handleGameComplete, false);
+
+    function handleBoardReady() {
+        setBoardReady(true);
+        resumeGame();
+    }
 
     return (
         <Layout>
             <GameControls
+                isLoading={!boardReady}
                 timePassed={timePassed}
                 timeRemaining={timeRemaining}
                 isTimerRunning={isTimerRunning}
@@ -51,13 +59,15 @@ export default function GamePage() {
                 onResume={resumeGame}
             />
 
-            <div className="w-full h-full">
+            <div className="relative min-h-0 flex-1">
                 <Scene
+                    onReady={handleBoardReady}
                     onTowerSelect={handleTowerSelect}
                     onDiskDrop={handleDiskDrop}
                     canDropOnTower={canDropOnTower}
                     isGameActive={isGameActive}
                 />
+                {!boardReady && <BoardLoader />}
             </div>
 
             {gameStats &&
