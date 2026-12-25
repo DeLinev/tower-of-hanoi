@@ -11,6 +11,7 @@ npm run test:coverage
 npm run build
 npx playwright install --only-shell chromium
 npm run test:stories
+npm run test:startup
 ```
 
 On Linux, add `--with-deps` to the Playwright install command if browser libraries are missing. The unit tests do not require a browser. To run one file, use `npm test -- src/game/rules.test.ts`.
