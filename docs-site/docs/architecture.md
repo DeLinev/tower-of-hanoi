@@ -12,9 +12,11 @@ This page describes the high-level architecture of the Tower of Hanoi applicatio
 src/
 ├── components/
 │   ├── common/          # Reusable UI components
-│   ├── game/            # Game-specific components
+│   ├── game/            # Clock and game controls
+│   ├── game3d/          # Scene, meshes and input
 │   └── layout/          # Page layout wrapper
 ├── constants/           # Game constants & difficulty presets
+├── game/                # Board transitions and scoring
 ├── hooks/               # Custom React hooks
 ├── pages/               # Route-level page components
 ├── stores/              # Zustand state stores
@@ -40,10 +42,12 @@ The app uses **React Router v7** for client-side navigation. Routes are defined 
 
 ## State Management
 
-The application uses **Zustand** for state management with three stores:
+The application uses **Zustand** for state management with five stores.
 
 1. **`useGameSettingsStore`** - Persists difficulty settings to `localStorage` under the key `gameSettings`.
 2. **`useGameStateStore`** - Manages runtime game state (towers, moves, win/loss). Not persisted.
 3. **`useScoreboardStore`** - Persists player scores to `localStorage` under the key `scoreboard`.
+4. **`useAudioStore`** persists volume and mute state in `audioSettings`.
+5. **`useThemeStore`** saves the preferred color scheme in `themeSettings`. The initial page script reads `theme` before React renders.
 
 Zustand's `persist` middleware is used for stores that need to survive page reloads.

@@ -14,21 +14,23 @@ The player moves disks between three pegs following the rule: a larger disk cann
 - **Timer** - optional countdown timer with configurable time limit
 - **Scoreboard** - player statistics persisted in `localStorage`
 - **Results screen** - post-game summary with achievements
-- **Responsive UI** - works on desktop and mobile screens
+- **3D board** with mouse and keyboard controls, sound effects and light or dark themes
+
+![Game in progress](/img/game.png)
 
 ## Getting Started
 
 ### Prerequisites
 
-- **Node.js** ≥ 18
+- **Node.js** 24
 - **npm** package manager
 
 ### Installation
 
 ```bash
-git clone <repository-url>
-cd hanoitower
-npm install
+git clone https://github.com/DeLinev/HanoiTower.git
+cd HanoiTower
+npm ci
 ```
 
 ### Running in Development Mode
@@ -53,6 +55,9 @@ npm run build
 | `npm run build` | TypeScript check + production build |
 | `npm run preview` | Preview the production build locally |
 | `npm run lint` | Run ESLint |
+| `npm test` | Run unit tests |
+| `npm run typecheck` | Check TypeScript |
+| `npm run test:stories` | Run stories after `npx playwright install --only-shell chromium` |
 
 ## License
 
@@ -62,7 +67,7 @@ A full dependency license report is available in `LICENSE_REPORT.md`.
 
 ## Privacy Policy
 
-The application includes a GDPR-compliant Privacy Policy. See `PRIVACY_POLICY.md` in the project root for the full document.
+See the [privacy policy](https://github.com/DeLinev/HanoiTower/blob/main/PRIVACY_POLICY.md) for details about browser storage.
 
 ## Author
 

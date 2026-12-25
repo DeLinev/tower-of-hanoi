@@ -16,6 +16,7 @@ const sidebars: SidebarsConfig = {
   docsSidebar: [
     'intro',
     'architecture',
+    'game',
     {
       type: 'category',
       label: 'Components',
@@ -31,9 +32,6 @@ const sidebars: SidebarsConfig = {
       items: [
         'hooks/use-game',
         'hooks/use-timer',
-        'hooks/use-game-validation',
-        'hooks/use-disk-movement',
-        'hooks/use-tower-selection',
         'hooks/use-local-storage',
       ],
     },

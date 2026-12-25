@@ -1,70 +1,15 @@
----
-sidebar_position: 1
----
-
 # useGame
 
-**File:** `src/hooks/useGame.ts`
+`src/hooks/useGame.ts` coordinates the timer, game store and audio. Pass it a difficulty and a callback that accepts a `GameStatistic`.
 
-The main game orchestration hook. Combines timer, tower selection, validation, and game state management into a single interface for the `GamePage`.
+## Input
 
-## Signature
+`handleTowerSelect` selects an occupied tower, cancels a repeated selection or attempts a move. Drag and keyboard animations call `handleDiskDrop` on landing. `canDropOnTower` lets the scene preview legality without mutating the board.
 
-```typescript
-function useGame(
-  difficulty: Difficulty,
-  onGameComplete: (
-    movesCount: number,
-    timePassed: number,
-    remainingTime: number | null,
-    isGameWon: boolean
-  ) => void
-): {
-    timePassed: number;
-    timeRemaining: number | null;
-    isTimerRunning: boolean;
-    isTimeUp: boolean;
-    handleTowerSelect: (towerId: number) => void;
-    resetGame: () => void;
-    pauseGame: () => void;
-    resumeGame: () => void;
-}
-```
+The hook ignores drops from an earlier board after a reset. It checks the current clock when an animation finishes.
 
-## Parameters
+## Round lifecycle
 
-| Parameter | Type | Description |
-|---|---|---|
-| `difficulty` | `Difficulty` | The current game difficulty configuration |
-| `onGameComplete` | `function` | Callback invoked when the game ends (win or time up) |
+The hook resets the store on mount and when the difficulty changes. `pauseGame` stops the clock, `resumeGame` restarts an unfinished game and `resetGame` starts a new round. The clock exposes `timePassed`, `timeRemaining` and `isTimerRunning`.
 
-## Return Value
-
-| Property | Type | Description |
-|---|---|---|
-| `timePassed` | `number` | Elapsed time in seconds |
-| `timeRemaining` | `number \| null` | Remaining time (null if no limit) |
-| `isTimerRunning` | `boolean` | Whether the timer is currently running |
-| `isTimeUp` | `boolean` | Whether the timer has expired |
-| `handleTowerSelect` | `(towerId: number) => void` | Handler for tower click events |
-| `resetGame` | `() => void` | Resets the game to initial state |
-| `pauseGame` | `() => void` | Pauses the timer |
-| `resumeGame` | `() => void` | Resumes the timer |
-
-## Game Logic Flow
-
-1. **Initialize** - On mount (or difficulty change), calls `initializeGame(difficulty)` to set up towers with the correct number of disks.
-2. **Tower Selection** - When a tower is clicked:
-   - If no tower is selected and the clicked tower has disks → select it.
-   - If the same tower is clicked again → deselect it.
-   - If a different tower is clicked and the move is valid → move the disk and check for win.
-   - If the move is invalid → deselect.
-3. **Win Check** - After each move, checks if all disks are on the last tower.
-4. **Time Up** - If the timer expires, `onGameComplete` is called with `isGameWon: false`.
-
-## Internal Hooks Used
-
-- `useGameStateStore` - Zustand store for game state
-- `useTimer` - Timer management
-- `useTowerSelection` - Tower selection state
-- `useGameValidation` - Move validation and win checking
+Victory pauses the clock. A timeout locks the board. In both cases the hook plays the corresponding sound and delivers the result to `GamePage`, which saves it and opens the results overlay.

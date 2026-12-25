@@ -180,18 +180,24 @@ Renders children into a DOM node outside the main React tree (`#portal-root`). U
 
 **File:** `src/components/common/CookiePopup.tsx`
 
-GDPR-compliant cookie consent banner powered by `vanilla-cookieconsent`.
+Cookie consent banner powered by `vanilla-cookieconsent`.
 
 ### Cookie Categories
 
 | Category | Default | Description |
 |---|---|---|
 | `necessary` | Enabled (read-only) | Essential cookies that cannot be disabled |
-| `analytics` | Disabled | Performance & analytics cookies, opt-in only |
+| `analytics` | Disabled | Optional demonstration cookie with a fixed value |
 
 ### Cookies Set
 
 - **`necessary-cookie`** - Always set on consent
 - **`analytics-cookie`** - Only set if the user explicitly consents to analytics
 
-This component renders nothing visually (`return null`) - the cookie banner is managed by the `vanilla-cookieconsent` library.
+Neither demonstration cookie tracks activity. This component renders nothing visually (`return null`) - the cookie banner is managed by the `vanilla-cookieconsent` library.
+
+## SettingsModal
+
+The header gear opens this dialog. The player can follow the system theme or choose light or dark, change volume, mute and restore sound, update cookie preferences and read the audio credits.
+
+![Settings dialog](/img/settings.png)
