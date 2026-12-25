@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Tower } from "../types/game.types";
-import { canMoveDisk, canSelectTower, checkWin, getMinMoves } from "./useGameValidation";
+import { canMoveDisk, canSelectTower, checkWin, getMinMoves } from "./rules";
 
 function tower(id: number, ...sizes: number[]): Tower {
     return { id, disks: sizes.map(size => ({ id: size, size })) };

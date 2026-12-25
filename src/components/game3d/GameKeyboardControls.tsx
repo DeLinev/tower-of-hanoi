@@ -7,7 +7,6 @@ const LIFT_Y = 14;
 
 export type GameKeyboardControlsProps = {
     onTowerSelect: (towerId: number) => void;
-    onDiskDrop: (fromTowerId: number, toTowerId: number) => void;
     canDropOnTower: (fromTowerId: number, toTowerId: number) => boolean;
     isGameActive: boolean;
     towerPositions: [number, number, number][];
@@ -19,7 +18,6 @@ export type GameKeyboardControlsProps = {
 
 export function GameKeyboardControls({
     onTowerSelect,
-    onDiskDrop,
     canDropOnTower,
     isGameActive,
     towerPositions,
@@ -50,9 +48,6 @@ export function GameKeyboardControls({
 
     const canDropRef = useRef(canDropOnTower);
     canDropRef.current = canDropOnTower;
-
-    const onDropRef = useRef(onDiskDrop);
-    onDropRef.current = onDiskDrop;
 
     const onSelectRef = useRef(onTowerSelect);
     onSelectRef.current = onTowerSelect;

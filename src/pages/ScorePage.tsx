@@ -1,5 +1,5 @@
 import { Navigate, useParams } from "react-router-dom";
-import type { GameStatistic } from "../types/game.types";
+import { summarizeGames } from "../game/statistics";
 import { Layout } from "../components/layout/Layout";
 import { StatCard } from "../components/common/StatCard";
 import StatRow from "../components/common/StatRow";
@@ -15,12 +15,7 @@ export default function ScorePage() {
         return <Navigate to="/not-found" replace />;
     }
 
-    const { gameStats } = userScore;
-    const totalGames = gameStats.length;
-    const gamesWon = gameStats.filter(game => game.isGameWon).length;
-    const gamesLost = totalGames - gamesWon;
-    const winRate = totalGames > 0 ? ((gamesWon / totalGames) * 100).toFixed(1) : 0;
-    const recentGames = [...gameStats].reverse().slice(0, 5);
+    const { totalGames, gamesWon, gamesLost, winRate, recentGames } = summarizeGames(userScore.gameStats);
 
     return (
         <Layout>
@@ -45,7 +40,7 @@ export default function ScorePage() {
                             Recent Games
                         </h2>
                         <div className="space-y-3">
-                            {recentGames.map((game: GameStatistic, index: number) => (
+                            {recentGames.map((game, index: number) => (
                                 <StatRow key={index} game={game} />
                             ))}
                         </div>
