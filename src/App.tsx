@@ -6,8 +6,9 @@ import ScorePage from "./pages/ScorePage";
 import { StartPage } from "./pages/StartPage"
 import { Route, Routes } from "react-router-dom";
 import { useThemeStore } from "./stores/useThemeStore";
+import { loadGamePage } from "./pages/loadGamePage";
 
-const GamePage = lazy(() => import("./pages/GamePage"));
+const GamePage = lazy(loadGamePage);
 
 function App() {
   const { theme, setTheme } = useThemeStore();

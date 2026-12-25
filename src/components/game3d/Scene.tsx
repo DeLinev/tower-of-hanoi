@@ -21,7 +21,7 @@ function Lights() {
     useEffect(() => {
         const room = new RoomEnvironment();
         const generator = new THREE.PMREMGenerator(gl);
-        const target = generator.fromScene(room);
+        const target = generator.fromScene(room, 0, 0.1, 100, { size: 128 });
         room.dispose();
         generator.dispose();
 

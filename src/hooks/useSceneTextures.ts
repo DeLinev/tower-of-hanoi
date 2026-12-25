@@ -1,72 +1,47 @@
-import { useMemo } from "react";
 import { useTexture } from "@react-three/drei";
-import * as THREE from "three";
+import { RepeatWrapping, type Texture } from "three";
 
-const WOOD_DIR = "textures/Wood027_2K-JPG/Wood027_2K-JPG";
-const METAL_DIR = "textures/Metal055A_2K-JPG/Metal055A_2K-JPG";
-const PLASTIC_DIR = "textures/Plastic010_2K-JPG/Plastic010_2K-JPG";
+const wood = {
+    map: "/textures/wood-Color.webp",
+    normalMap: "/textures/wood-NormalGL.webp",
+    roughnessMap: "/textures/wood-Roughness.webp",
+};
+const metal = {
+    map: "/textures/metal-Color.webp",
+    normalMap: "/textures/metal-NormalGL.webp",
+    roughnessMap: "/textures/metal-Roughness.webp",
+    metalnessMap: "/textures/metal-Metalness.webp",
+};
+const plastic = {
+    map: "/textures/plastic-Color.webp",
+    normalMap: "/textures/plastic-NormalGL.webp",
+    roughnessMap: "/textures/plastic-Roughness.webp",
+};
 
-function configureTextures(
-    textures: Record<string, THREE.Texture>,
-    repeatX: number,
-    repeatY: number,
-) {
-    Object.values(textures).forEach(tex => {
-        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(repeatX, repeatY);
-    });
-    return textures;
+// Drei keys each texture set by its ordered URL list. Preload the same sets
+// consumed below so all three materials fetch in parallel and reuse the result.
+for (const maps of [wood, metal, plastic]) {
+    useTexture.preload(Object.values(maps));
 }
 
-export function useWoodTextures() {
-    const textures = useTexture({
-        map: `${WOOD_DIR}_Color.jpg`,
-        normalMap: `${WOOD_DIR}_NormalGL.jpg`,
-        roughnessMap: `${WOOD_DIR}_Roughness.jpg`,
-    });
+function repeat(textures: Record<string, Texture>, x: number, y: number) {
+    for (const texture of Object.values(textures)) {
+        texture.wrapS = texture.wrapT = RepeatWrapping;
+        texture.repeat.set(x, y);
+    }
+}
 
-    return useMemo(
-        () => configureTextures(textures, 4, 2),
-        [textures],
-    );
+const repeatWood = (maps: Record<string, Texture>) => repeat(maps, 4, 2);
+const repeatMetal = (maps: Record<string, Texture>) => repeat(maps, 1, 2);
+
+export function useWoodTextures() {
+    return useTexture(wood, repeatWood);
 }
 
 export function useMetalTextures() {
-    const textures = useTexture({
-        map: `${METAL_DIR}_Color.jpg`,
-        normalMap: `${METAL_DIR}_NormalGL.jpg`,
-        roughnessMap: `${METAL_DIR}_Roughness.jpg`,
-        metalnessMap: `${METAL_DIR}_Metalness.jpg`,
-    });
-
-    return useMemo(
-        () => configureTextures(textures, 1, 2),
-        [textures],
-    );
+    return useTexture(metal, repeatMetal);
 }
 
 export function usePlasticTextures() {
-    const textures = useTexture({
-        map: `${PLASTIC_DIR}_Color.jpg`,
-        normalMap: `${PLASTIC_DIR}_NormalGL.jpg`,
-        roughnessMap: `${PLASTIC_DIR}_Roughness.jpg`,
-    });
-
-    return useMemo(
-        () => configureTextures(textures, 1, 1),
-        [textures],
-    );
+    return useTexture(plastic);
 }
-
-useTexture.preload(`${WOOD_DIR}_Color.jpg`);
-useTexture.preload(`${WOOD_DIR}_NormalGL.jpg`);
-useTexture.preload(`${WOOD_DIR}_Roughness.jpg`);
-
-useTexture.preload(`${METAL_DIR}_Color.jpg`);
-useTexture.preload(`${METAL_DIR}_NormalGL.jpg`);
-useTexture.preload(`${METAL_DIR}_Roughness.jpg`);
-useTexture.preload(`${METAL_DIR}_Metalness.jpg`);
-
-useTexture.preload(`${PLASTIC_DIR}_Color.jpg`);
-useTexture.preload(`${PLASTIC_DIR}_NormalGL.jpg`);
-useTexture.preload(`${PLASTIC_DIR}_Roughness.jpg`);
