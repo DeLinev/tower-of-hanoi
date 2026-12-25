@@ -10,11 +10,11 @@ export function StatCard({ value, label, color }: StatCardProps) {
     };
 
     return (
-        <div className={`${colorClasses[color]} rounded-lg p-2 flex flex-col justify-center items-center`}>
-            <div className="text-4xl font-bold mb-2">
+        <div className={`${colorClasses[color]} rounded-lg text-center text-white min-w-0 p-2 flex flex-col justify-center items-center`}>
+            <div className="text-xl sm:text-4xl font-bold mb-1">
                 {value}
             </div>
-            <div className="font-bold">{label}</div>
+            <div className="text-sm sm:text-base font-bold">{label}</div>
         </div>
     );
 }

@@ -48,7 +48,7 @@ export default function GamePage() {
     }
 
     return (
-        <Layout>
+        <Layout game>
             <GameControls
                 isLoading={!boardReady}
                 timePassed={timePassed}
@@ -59,7 +59,7 @@ export default function GamePage() {
                 onResume={resumeGame}
             />
 
-            <div className="relative min-h-0 flex-1">
+            <div className="game-stage">
                 <Scene
                     onReady={handleBoardReady}
                     onTowerSelect={handleTowerSelect}

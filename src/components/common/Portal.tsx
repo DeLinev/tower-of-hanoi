@@ -7,7 +7,7 @@ export default function Portal({ children }: { children: ReactNode }) {
     if (!portalRoot) return null;
 
     return createPortal(
-        <div className="fixed inset-0 bg-black/60 z-60 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/60 z-60 overflow-y-auto overscroll-contain p-3 sm:p-4">
             {children}
         </div>,
         portalRoot

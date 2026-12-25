@@ -1,32 +1,27 @@
-import { Card } from "../common/Card";
 import { Layout } from "../layout/Layout";
 import "./GameLoading.css";
 
 export function GamePageSkeleton() {
     return (
-        <Layout>
-            <div role="status" className="flex flex-1 flex-col">
+        <Layout game>
+            <div role="status" className="contents">
                 <span className="sr-only">Loading game</span>
-                <div aria-hidden="true">
-                    <Card>
-                        <div className="flex flex-col items-center justify-between gap-y-5 md:flex-row">
-                            <div className="flex gap-6">
-                                {["w-12", "w-24"].map(width => (
-                                    <div key={width} className="flex h-14 flex-col items-center justify-center gap-3">
-                                        <div className="game-shimmer h-3 w-12 rounded" />
-                                        <div className={`game-shimmer h-6 rounded ${width}`} />
-                                    </div>
-                                ))}
+                <div aria-hidden="true" className="game-controls">
+                    <div className="game-stats flex gap-6">
+                        {["w-12", "w-24"].map(width => (
+                            <div key={width} className="flex h-14 flex-col items-center justify-center gap-3">
+                                <div className="game-shimmer h-3 w-12 rounded" />
+                                <div className={`game-shimmer h-6 rounded ${width}`} />
                             </div>
-                            <div className="flex gap-2">
-                                <div className="game-shimmer h-9 w-17 rounded-lg" />
-                                <div className="game-shimmer h-9 w-19 rounded-lg" />
-                                <div className="game-shimmer h-9 w-15 rounded-lg" />
-                            </div>
-                        </div>
-                    </Card>
+                        ))}
+                    </div>
+                    <div className="game-actions flex gap-2">
+                        <div className="game-shimmer h-9 w-17 rounded-lg" />
+                        <div className="game-shimmer h-9 w-19 rounded-lg" />
+                        <div className="game-shimmer h-9 w-15 rounded-lg" />
+                    </div>
                 </div>
-                <div className="grid flex-1 place-items-center">
+                <div className="game-stage grid place-items-center">
                     <BoardSkeleton />
                 </div>
             </div>

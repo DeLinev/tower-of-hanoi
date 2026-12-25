@@ -19,15 +19,15 @@ export default function ScorePage() {
 
     return (
         <Layout>
-            <div className="max-w-6xl mx-auto p-6 w-full">
+            <div className="max-w-6xl mx-auto p-3 sm:p-6 w-full">
                 <div className="mb-8 relative">
                     <GoBackButton />
-                    <h1 className="text-4xl font-bold text-center mb-2 text-gray-900 dark:text-white">
+                    <h1 className="text-2xl break-words sm:text-4xl font-bold text-center mb-2 text-gray-900 dark:text-white">
                         {nickname}'s Statistics
                     </h1>
                 </div>
 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 mb-8">
                     <StatCard color="blue" label="Total Games" value={totalGames} />
                     <StatCard color="green" label="Games Won" value={gamesWon} />
                     <StatCard color="red" label="Games Lost" value={gamesLost} />
@@ -35,7 +35,7 @@ export default function ScorePage() {
                 </div>
 
                 {recentGames.length > 0 && (
-                    <div className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div className="bg-white dark:bg-gray-800 rounded-lg p-3 sm:p-6 border border-gray-200 dark:border-gray-700">
                         <h2 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">
                             Recent Games
                         </h2>

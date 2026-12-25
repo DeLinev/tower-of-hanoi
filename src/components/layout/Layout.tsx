@@ -3,11 +3,13 @@ import { useState, useEffect, useRef } from "react";
 import Logo from "../../assets/logo.svg"
 import { QuestionMarkCircleIcon, Cog6ToothIcon } from "@heroicons/react/24/outline";
 import { Link } from "react-router-dom";
+import { TouchHelp } from "../common/TouchHelp";
 import { ControlsHint } from "../common/ControlsHint";
 import { SettingsModal } from "../common/SettingsModal";
 import { preloadAllSounds } from "../../stores/useAudioStore";
 
-export function Layout({ children }: { children: ReactNode }) {
+export function Layout({ children, game = false }: { children: ReactNode; game?: boolean }) {
+    const [showHelp, setShowHelp] = useState(false);
     const [showTooltip, setShowTooltip] = useState(false);
     const [showSettings, setShowSettings] = useState(false);
 
@@ -30,17 +32,18 @@ export function Layout({ children }: { children: ReactNode }) {
 
     return (
         <>
-            <div className="h-screen flex flex-col bg-gray-50 dark:bg-[#1F1F1F] text-gray-900 dark:text-white">
-                <header className="relative flex items-center justify-center p-3 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-[#141414] backdrop-blur-sm">
-                    <div className="flex flex-row items-center gap-2">
+            <div className={`app-shell ${game ? "game-shell" : ""} flex flex-col bg-gray-50 dark:bg-[#1F1F1F] text-gray-900 dark:text-white`}>
+                <header className="site-header shrink-0 relative z-10 flex items-center justify-center p-3 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-[#141414] backdrop-blur-sm">
+                    <Link to="/" aria-label="Tower of Hanoi home" className="brand flex items-center gap-2">
                         <img src={Logo} alt="Hanoi Tower Logo" className="w-8 h-8" />
-                        <Link to={"/"}>
-                            <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-200">Tower of Hanoi</h1>
-                        </Link>
-                    </div>
-                    <div className="absolute right-3 flex gap-2 items-center">
+                        <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-200">Tower of Hanoi</h1>
+                    </Link>
+                    <div className="header-actions absolute right-3 flex gap-2 items-center">
+                        <button className="touch-help" aria-label="How to play" onClick={() => setShowHelp(true)}>
+                            <QuestionMarkCircleIcon />
+                        </button>
                         {/* Rules tooltip */}
-                        <div className="relative">
+                        <div className="desktop-help relative">
                             <button
                                 aria-label="Show game rules"
                                 onMouseEnter={() => setShowTooltip(true)}
@@ -71,7 +74,7 @@ export function Layout({ children }: { children: ReactNode }) {
                         </div>
 
                         {/* Controls hint */}
-                        <ControlsHint />
+                        <div className="desktop-help flex"><ControlsHint /></div>
 
                         <button
                             onClick={() => setShowSettings(true)}
@@ -91,6 +94,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 </main>
             </div>
 
+            {showHelp && <TouchHelp onClose={() => setShowHelp(false)} />}
             {/* Settings modal rendered outside the column layout to sit above everything */}
             {showSettings && (
                 <SettingsModal onClose={() => setShowSettings(false)} />

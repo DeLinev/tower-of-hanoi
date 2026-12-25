@@ -10,10 +10,10 @@ export function Card({ children, Icon, title } : CardProps) {
                         Icon &&
                         <Icon className="text-gray-600 dark:text-gray-300 w-8 h-8" aria-hidden="true" />
                     }
-                    <h1 className="font-serif text-3xl text-gray-900 dark:text-white">{title}</h1>
+                    <h1 className="font-serif text-2xl sm:text-3xl text-gray-900 dark:text-white">{title}</h1>
                 </div>
             }           
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 w-full max-w-xl flex flex-col gap-4 border border-gray-100 dark:border-gray-700">
+            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-4 sm:p-6 w-full max-w-xl flex flex-col gap-4 border border-gray-100 dark:border-gray-700">
                 {children}
             </div>
         </div>

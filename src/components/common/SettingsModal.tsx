@@ -88,7 +88,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="settings-title"
-                className="relative w-full max-w-md bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-2xl shadow-2xl p-6 flex flex-col gap-6 max-h-[90vh] overflow-y-auto"
+                className="relative w-full max-w-md bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-2xl shadow-2xl p-4 sm:p-6 flex flex-col gap-6 max-h-[90dvh] overflow-y-auto"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
@@ -101,7 +101,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
                     </div>
                     <button
                         onClick={onClose}
-                        className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors rounded-lg p-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
                         aria-label="Close settings"
                     >
                         <XMarkIcon className="w-6 h-6" />
@@ -149,7 +149,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
                                 <button
                                     onClick={toggleMute}
                                     aria-label={isMuted ? "Unmute audio" : "Mute audio"}
-                                    className="flex-shrink-0 text-gray-500 dark:text-gray-400 hover:text-blue-500 dark:hover:text-blue-400 transition-colors"
+                                    className="flex-shrink-0 p-3 text-gray-500 dark:text-gray-400 hover:text-blue-500 dark:hover:text-blue-400 transition-colors"
                                 >
                                     <VolumeIcon className="w-5 h-5" />
                                 </button>
@@ -163,7 +163,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
                                     value={volume}
                                     onChange={(e) => setVolume(Number(e.target.value))}
                                     style={{ background: sliderGradient }}
-                                    className="flex-1"
+                                    className="flex-1 min-w-0"
                                     aria-valuemin={0}
                                     aria-valuemax={100}
                                     aria-valuenow={volume}

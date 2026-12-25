@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./components/layout/layout.css";
 
 /* Tailwind v4: drive dark mode via the .dark class on <html> instead of
    the prefers-color-scheme media query. This enables our three-way toggle

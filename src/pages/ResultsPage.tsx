@@ -14,15 +14,15 @@ export function ResultsPage({ gameStatistic, onPlayAgain }: ResultsPageProps) {
 
     return (
         <>
-            <div className="flex flex-col items-center justify-center min-h-[70vh] gap-8">
+            <div className="results flex flex-col items-center justify-center min-h-[calc(100dvh-2rem)]">
                 <Card>
-                    <h1 className="font-serif text-3xl text-center text-gray-900 dark:text-white">{isGameWon ? "🥳 Congratulations!" : "🙏 Don't give up, you can do it!"}</h1>
+                    <h1 className="font-serif text-2xl sm:text-3xl text-center text-gray-900 dark:text-white">{isGameWon ? "🥳 Congratulations!" : "🙏 Don't give up, you can do it!"}</h1>
                     <hr className="border-1 border-gray-200 dark:border-gray-600" />
                     <h2 className="text-center font-bold text-xl text-gray-900 dark:text-white">
                         {isGameWon ? "Victory!" : "Game Over"}
                     </h2>
 
-                    <div className="grid grid-cols-2 gap-4 mb-3">
+                    <div className="grid grid-cols-2 gap-2 sm:gap-4 mb-3">
                         <StatCard 
                             value={gameStatistic.movesCount}
                             label="Number of Moves"

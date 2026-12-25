@@ -10,6 +10,8 @@ import * as THREE from "three";
 import Tower3d from "./Tower3d";
 import Disk3d from "./Disk3d";
 import Base3d from "./Base3d";
+import { ViewfinderCircleIcon } from "@heroicons/react/24/outline";
+import { CameraFraming } from "./CameraFraming";
 import { KeyboardControls } from "./KeyboardControls";
 import { GameKeyboardControls } from "./GameKeyboardControls";
 
@@ -85,29 +87,6 @@ function Lights() {
     );
 }
 
-const INITIAL_CAM_POS = new THREE.Vector3(0, 5, 60);
-const INITIAL_CAM_TARGET = new THREE.Vector3(0, 5, 0);
-
-function CameraReset({ controlsRef }: { controlsRef: React.RefObject<OrbitControlsImpl | null> }) {
-    const { camera } = useThree();
-
-    useEffect(() => {
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === "Home" || (e.key === "r" && !e.ctrlKey && !e.metaKey)) {
-                const controls = controlsRef.current;
-                if (!controls) return;
-                camera.position.copy(INITIAL_CAM_POS);
-                controls.target.copy(INITIAL_CAM_TARGET);
-                controls.update();
-            }
-        };
-        window.addEventListener("keydown", onKey);
-        return () => window.removeEventListener("keydown", onKey);
-    }, [camera, controlsRef]);
-
-    return null;
-}
-
 // Mounted inside the materials' Suspense boundary. R3F runs useFrame before
 // drawing, so the second call is the first one with a completed board frame.
 function FirstBoardFrame({ onReady }: Pick<HanoiGameProps, "onReady">) {
@@ -122,6 +101,7 @@ export function Scene({ onReady, onTowerSelect, onDiskDrop, canDropOnTower, isGa
     const controlsRef = useRef<OrbitControlsImpl>(null);
     const gameState = useGameStateStore(s => s.gameState);
 
+    const [resetView, setResetView] = useState(0);
     const [focusedTower, setFocusedTower] = useState(0);
     const [isKeyboardMode, setIsKeyboardMode] = useState(false);
 
@@ -182,92 +162,96 @@ export function Scene({ onReady, onTowerSelect, onDiskDrop, canDropOnTower, isGa
     const handleKeyboardActivity = useCallback(() => setIsKeyboardMode(true), []);
 
     return (
-        <Canvas
-            shadows="percentage"
-            camera={{
-                position: [0, 5, 60],
-                fov: 35,
-                near: 0.1,
-                far: 1000,
-            }}
-            gl={{
-                antialias: true,
-                toneMapping: THREE.ACESFilmicToneMapping,
-                toneMappingExposure: 1.1,
-            }}
-        >
-            <CameraReset controlsRef={controlsRef} />
-            <KeyboardControls controlsRef={controlsRef} />
-            <OrbitControls
-                ref={controlsRef}
-                target={[0, 5, 0]}
-                mouseButtons={{
-                    LEFT:   undefined as unknown as THREE.MOUSE,
-                    MIDDLE: THREE.MOUSE.ROTATE,
-                    RIGHT:  THREE.MOUSE.PAN,
+        <>
+            <Canvas
+                shadows="percentage"
+                camera={{
+                    position: [0, 5, 60],
+                    fov: 35,
+                    near: 0.1,
+                    far: 1000,
                 }}
-                enableZoom={true}
-                minDistance={20}
-                maxDistance={120}
-                enableDamping={true}
-                dampingFactor={0.12}
-                maxPolarAngle={Math.PI / 2}
-            />
+                gl={{
+                    antialias: true,
+                    toneMapping: THREE.ACESFilmicToneMapping,
+                    toneMappingExposure: 1.1,
+                }}
+            >
+                <KeyboardControls controlsRef={controlsRef} />
+                <OrbitControls
+                    ref={controlsRef}
+                    mouseButtons={{
+                        LEFT:   undefined as unknown as THREE.MOUSE,
+                        MIDDLE: THREE.MOUSE.ROTATE,
+                        RIGHT:  THREE.MOUSE.PAN,
+                    }}
+                    enableZoom={true}
+                    minDistance={20}
+                    enableDamping={true}
+                    dampingFactor={0.12}
+                    maxPolarAngle={Math.PI / 2}
+                />
 
-            {/* {import.meta.env.DEV && <axesHelper args={[15]} />} */}
+                <CameraFraming controlsRef={controlsRef} disks={gameState.difficulty.disks} resetView={resetView} />
 
-            <Lights />
+                <Lights />
 
-            <ContactShadows
-                position={[0, 0.26, 0]}
-                opacity={0.8}
-                scale={60}
-                blur={0.8}
-                far={5}
-                resolution={512}
-            />
+                <ContactShadows
+                    position={[0, 0.26, 0]}
+                    opacity={0.8}
+                    scale={60}
+                    blur={0.8}
+                    far={5}
+                    resolution={512}
+                />
 
-            <GameKeyboardControls
-                onTowerSelect={onTowerSelect}
-                canDropOnTower={canDropOnTower}
-                isGameActive={isGameActive}
-                towerPositions={towerPositions}
-                getDropTargetY={getDropTargetY}
-                focusedTower={focusedTower}
-                onFocusedTowerChange={setFocusedTower}
-                onKeyboardActivity={handleKeyboardActivity}
-            />
+                <GameKeyboardControls
+                    onTowerSelect={onTowerSelect}
+                    canDropOnTower={canDropOnTower}
+                    isGameActive={isGameActive}
+                    towerPositions={towerPositions}
+                    getDropTargetY={getDropTargetY}
+                    focusedTower={focusedTower}
+                    onFocusedTowerChange={setFocusedTower}
+                    onKeyboardActivity={handleKeyboardActivity}
+                />
 
-            <Suspense fallback={null}>
-                <FirstBoardFrame onReady={onReady} />
-                <Base3d />
+                <Suspense fallback={null}>
+                    <FirstBoardFrame onReady={onReady} />
+                    <Base3d />
 
-                {gameState.towers.map((tower) => (
-                    <Tower3d
-                        key={tower.id}
-                        tower={tower}
-                        position={towerPositions[tower.id]}
-                        onClick={() => onTowerSelect(tower.id)}
-                        isSelected={gameState.selectedTower === tower.id}
-                        isFocused={isKeyboardMode && focusedTower === tower.id}
-                    />
-                ))}
+                    {gameState.towers.map((tower) => (
+                        <Tower3d
+                            key={tower.id}
+                            tower={tower}
+                            position={towerPositions[tower.id]}
+                            onClick={() => onTowerSelect(tower.id)}
+                            isSelected={gameState.selectedTower === tower.id}
+                            isFocused={isKeyboardMode && focusedTower === tower.id}
+                        />
+                    ))}
 
-                {allDiskData.map(({ disk, towerId, isTopDisk, targetPosition }) => (
-                    <Disk3d
-                        key={disk.id}
-                        disk={disk}
-                        towerId={towerId}
-                        isTopDisk={isTopDisk}
-                        isGameActive={isGameActive}
-                        targetPosition={targetPosition}
-                        towerPositions={towerPositions}
-                        onDiskDrop={onDiskDrop}
-                        canDropOnTower={canDropOnTower}
-                        getDropTargetY={getDropTargetY}
-                    />
-                ))}
-            </Suspense>
-        </Canvas>
+                    {allDiskData.map(({ disk, towerId, isTopDisk, targetPosition }) => (
+                        <Disk3d
+                            key={disk.id}
+                            disk={disk}
+                            towerId={towerId}
+                            isTopDisk={isTopDisk}
+                            isGameActive={isGameActive}
+                            targetPosition={targetPosition}
+                            towerPositions={towerPositions}
+                            onDiskDrop={onDiskDrop}
+                            canDropOnTower={canDropOnTower}
+                            getDropTargetY={getDropTargetY}
+                        />
+                    ))}
+                </Suspense>
+            </Canvas>
+            <button type="button" aria-label="Reset view" title="Reset view"
+                className="reset-view absolute top-2 right-3 size-11 rounded-full border border-gray-200 bg-white/90 text-gray-700 dark:bg-gray-800/90 dark:text-gray-100 dark:border-gray-600 shadow-sm"
+                onClick={() => setResetView(value => value + 1)}>
+                <ViewfinderCircleIcon className="size-6" />
+            </button>
+        </>
     );
 }

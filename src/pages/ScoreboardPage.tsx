@@ -14,7 +14,7 @@ export default function ScoreboardPage() {
 
     return (
         <Layout>
-            <div className="max-w-4xl mx-auto p-6 w-full">
+            <div className="max-w-4xl mx-auto p-3 sm:p-6 w-full">
                 <div className="mb-8 relative">
                     <GoBackButton />
                     <h1 className="text-3xl font-bold text-center mb-8 text-gray-900 dark:text-white">
@@ -28,7 +28,7 @@ export default function ScoreboardPage() {
                     </div>
                 ) : (
                     <div className="overflow-x-auto shadow-md rounded-lg border border-gray-200 dark:border-gray-700">
-                        <table className="w-full border-collapse mb-0">
+                        <table className="score-table w-full border-collapse mb-0">
                             <thead className="bg-gray-100 dark:bg-gray-900">
                                 <tr>
                                     <th className="px-6 py-4 text-left font-semibold text-sm uppercase tracking-wider text-gray-600 dark:text-gray-300">
