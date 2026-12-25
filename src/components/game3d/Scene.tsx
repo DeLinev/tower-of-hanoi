@@ -216,7 +216,6 @@ export function Scene({ onReady, onTowerSelect, onDiskDrop, canDropOnTower, isGa
                     positions={towerPositions}
                     getDropTargetY={getDropTargetY}
                     onTowerSelect={onTowerSelect}
-                    onDiskDrop={onDiskDrop}
                     canDropOnTower={canDropOnTower}
                     isGameActive={isGameActive}
                 />

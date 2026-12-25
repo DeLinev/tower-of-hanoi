@@ -12,6 +12,8 @@ import { playSound } from "../../stores/useAudioStore";
 const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
 const SNAP_THRESHOLD = 9;
 const LIFT_Y = 14;
+const ALIGN_SECONDS = 0.16;
+const DROP_SECONDS = 0.22;
 
 // Exponential-lerp speed: 20 → ~95% convergence in 0.15s
 const LERP_SPEED = 20;
@@ -234,8 +236,34 @@ export default function Disk3d({
     useFrame((_, delta) => {
         if (!meshRef.current) return;
         const pos = meshRef.current.position;
-        if (touchDrag.current?.diskId === disk.id) {
-            pos.copy(touchDrag.current.position);
+        const touch = touchDrag.current;
+        if (touch?.diskId === disk.id) {
+            const { position, landing } = touch;
+            if (!landing) {
+                pos.copy(position);
+                return;
+            }
+
+            // Align over the peg in world space, even after orbiting the camera.
+            // Limit large frame gaps so a slow device still shows the descent.
+            landing.elapsed += Math.min(delta, 0.05);
+            const to = landing.towerId;
+            const [x, , z] = towerPositions[to];
+            const y = getDropTargetY(to);
+            const clearance = Math.max(position.y, LIFT_Y, y + 1);
+            if (landing.elapsed < ALIGN_SECONDS) {
+                const progress = THREE.MathUtils.smoothstep(landing.elapsed, 0, ALIGN_SECONDS);
+                pos.set(x, clearance, z).lerp(position, 1 - progress);
+            } else {
+                const fall = Math.min(1, (landing.elapsed - ALIGN_SECONDS) / DROP_SECONDS);
+                pos.set(x, THREE.MathUtils.lerp(clearance, y, fall * fall), z);
+                if (fall === 1) {
+                    touchDrag.current = null;
+                    idleTarget.current.copy(pos);
+                    playSound("diskDrop");
+                    onDiskDrop(towerId, to);
+                }
+            }
             return;
         }
 

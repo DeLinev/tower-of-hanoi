@@ -6,10 +6,14 @@ import { playSound } from "../../stores/useAudioStore";
 import { useGameStateStore } from "../../stores/useGameStateStore";
 import type { HanoiGameProps } from "../../types/ui.types";
 
-export type TouchDrag = { diskId: number; position: Vector3 };
+export type TouchDrag = {
+    diskId: number;
+    position: Vector3;
+    landing?: { towerId: number; elapsed: number };
+};
 export type DropPreview = { from: number; to: number | null };
 
-type Props = Omit<HanoiGameProps, "onReady"> & {
+type Props = Omit<HanoiGameProps, "onReady" | "onDiskDrop"> & {
     controlsRef: RefObject<OrbitControls | null>;
     drag: RefObject<TouchDrag | null>;
     onPreview: (preview: DropPreview | null) => void;
@@ -126,7 +130,7 @@ export function TouchControls(props: Props) {
 
         function release(point: Vector2) {
             if (!isGameActive) return;
-            const { onTowerSelect, canDropOnTower, onDiskDrop } = latest.current;
+            const { onTowerSelect, canDropOnTower } = latest.current;
             if (gesture?.mode === "pending" && gesture.hit && point.distanceTo(gesture.start) < TAP_SLOP) {
                 const id = gesture.hit.id;
                 const selected = useGameStateStore.getState().gameState.selectedTower;
@@ -143,8 +147,8 @@ export function TouchControls(props: Props) {
                     playSound("invalidMove");
                     return;
                 }
-                playSound("diskDrop");
-                onDiskDrop(from, to);
+                // Keep the release position until Disk3d finishes the landing.
+                if (drag.current) drag.current.landing = { towerId: to, elapsed: 0 };
             }
         }
 
@@ -154,6 +158,7 @@ export function TouchControls(props: Props) {
             if (e.pointerType !== "touch" || !controls) return;
             e.stopImmediatePropagation();
             if (e.cancelable) e.preventDefault();
+            if (drag.current?.landing) return;
             const rect = canvas.getBoundingClientRect();
             const point = new Vector2(e.clientX - rect.left, e.clientY - rect.top);
             const previous = pointers.get(e.pointerId);
@@ -173,7 +178,8 @@ export function TouchControls(props: Props) {
             if (e.type !== "pointermove") {
                 if (e.type === "pointerup" && pointers.size === 1) release(point);
                 pointers.delete(e.pointerId);
-                endDrag();
+                if (drag.current?.landing) onPreview(null);
+                else endDrag();
                 // Never interpret the last finger of a pinch as a tap.
                 gesture = pointers.size ? { mode: "pinch" } : null;
                 return;

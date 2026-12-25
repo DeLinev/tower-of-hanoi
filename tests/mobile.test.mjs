@@ -98,8 +98,18 @@ test("phone layout, touch moves and camera gestures", async t => {
     await page.getByText("Choose a green tower").waitFor();
     await page.waitForTimeout(1100);
     await send("touchMove", right);
+    // Sample in the browser so a slow test runner cannot miss the landing.
+    await moves.evaluate(counter => {
+        window.addEventListener("pointerup", () => {
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                counter.dataset.movesDuringDrop = counter.textContent;
+            }));
+        }, { capture: true, once: true });
+    });
     await send("touchEnd");
     await expectMoves(1);
+    assert.equal(await moves.getAttribute("data-moves-during-drop"), "0",
+        "the move must only count after the disk lands");
     const afterDrag = await frame();
     await button("Reset view").tap();
     assert.ok(afterDrag.equals(await frame()), "dragging a disk must leave the camera stationary");
