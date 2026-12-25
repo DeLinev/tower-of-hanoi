@@ -7,7 +7,6 @@ type GameStateStore = {
     initializeGame: (difficulty: Difficulty) => void;
     selectTower: (towerId: number | null) => void;
     moveDisk: (fromTowerId: number, toTowerId: number) => void;
-    incrementMoves: () => void;
     setGameWon: () => void;
     setGameLost: () => void;
     resetGame: (difficulty: Difficulty) => void;
@@ -69,11 +68,6 @@ export const useGameStateStore = create<GameStateStore>((set) => ({
                 }
             };
         }),
-
-    incrementMoves: () =>
-        set((state) => ({
-            gameState: { ...state.gameState, movesCount: state.gameState.movesCount + 1 }
-        })),
 
     setGameWon: () =>
         set((state) => ({

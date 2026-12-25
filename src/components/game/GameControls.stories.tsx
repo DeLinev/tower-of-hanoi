@@ -3,8 +3,6 @@ import { GameControls } from "./GameControls";
 import { MemoryRouter } from "react-router-dom";
 import { useGame } from "../../hooks/useGame";
 import { difficulties } from "../../constants/game.constants";
-import { useGameStateStore } from "../../stores/useGameStateStore";
-import { useEffect } from "react";
 
 const meta = {
     component: GameControls,
@@ -35,15 +33,6 @@ const GameControlsWithHook = ({ type }: { type: "withTimer" | "withStopwatch" })
         pauseGame,
         resumeGame,
     } = useGame(difficulty, () => { });
-
-    const incrementMoves = useGameStateStore(state => state.incrementMoves);
-    const moves = Math.random() * 15 + 5;
-    useEffect(() => {
-        for (let i = 0; i < moves; i++) {
-            incrementMoves();
-        }
-    }, []);
-    
 
     return (
         <GameControls
