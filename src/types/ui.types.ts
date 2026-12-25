@@ -24,6 +24,7 @@ export type ResultsPageProps = {
 }
 
 export type GameControlsProps = {
+    isLoading?: boolean,
     timePassed: number,
     timeRemaining: number | null,
     isTimerRunning: boolean,
@@ -34,6 +35,7 @@ export type GameControlsProps = {
 }
 
 export type HanoiGameProps = {
+    onReady: () => void;
     onTowerSelect: (towerId: number) => void;
     onDiskDrop: (fromTowerId: number, toTowerId: number) => void;
     canDropOnTower: (fromTowerId: number, toTowerId: number) => boolean;

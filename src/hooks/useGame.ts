@@ -6,10 +6,14 @@ import { useGameStateStore } from "../stores/useGameStateStore";
 import type { Difficulty, GameStatistic } from "../types/game.types";
 import { useTimer } from "./useTimer";
 
-export function useGame(difficulty: Difficulty, onGameComplete: (result: GameStatistic) => void) {
+export function useGame(
+    difficulty: Difficulty,
+    onGameComplete: (result: GameStatistic) => void,
+    autoStart = true,
+) {
     const { gameState, selectTower, moveDisk, setGameLost, resetGame } = useGameStateStore();
     const timeLimit = difficulty.isTimerOn ? difficulty.timeLimit : null;
-    const timer = useTimer(true, timeLimit, () => {
+    const timer = useTimer(autoStart, timeLimit, () => {
         const lost = setGameLost();
         if (!lost) return;
         playSound("timeUp");

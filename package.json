@@ -14,7 +14,8 @@
     "test:watch": "vitest --config vitest.unit.config.ts",
     "test:coverage": "npm test -- --coverage",
     "test:stories": "vitest run --project storybook",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "test:startup": "node --test tests/game-startup.test.mjs"
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",

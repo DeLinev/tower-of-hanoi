@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { scheduleGamePreload } from "./loadGamePage";
 import { Cog6ToothIcon } from "@heroicons/react/16/solid"
 import { Layout } from "../components/layout/Layout"
 import type { Difficulty, SettingsFormData } from "../types/game.types";
@@ -9,6 +11,7 @@ import { useNavigate } from "react-router-dom";
 import { useGameSettingsStore } from "../stores/useGameSettingsStore";
 
 export function StartPage() {
+    useEffect(scheduleGamePreload, []);
     const navigate = useNavigate();
     const { difficulty, setDifficulty } = useGameSettingsStore();
     const [currentPlayer, setCurrentPlayer] = useLocalStorage<string>("currentPlayer", "Player1");

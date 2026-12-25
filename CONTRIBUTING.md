@@ -11,6 +11,7 @@ npm run test:coverage
 npm run build
 npx playwright install --only-shell chromium
 npm run test:stories
+npm run test:startup
 ```
 
 On Linux, add `--with-deps` to the Playwright install command if browser libraries are missing. The unit tests do not require a browser. To run one file, use `npm test -- src/game/rules.test.ts`.
@@ -20,6 +21,7 @@ On Linux, add `--with-deps` to the Playwright install command if browser librari
 - **Puzzle behavior** belongs in `src/game/`. Add a regression test beside the changed module. Check both legal and rejected moves, including the previous board snapshot.
 - **State and storage** live in `src/stores/`. Keep persisted data readable after changes, and isolate test data from browser storage.
 - **UI components** live in `src/components/`. Add or update a `.stories.tsx` example for new states. Use `npm run storybook` to inspect it.
+- **3D textures** are served as WebP. If you change the originals in `assets/source-textures/`, run `node scripts/encode-textures.mjs` with FFmpeg installed and commit the generated files in `public/textures/`.
 - **Documentation** lives in `docs-site/docs/`. The site has its own lockfile. Run `npm --prefix docs-site ci` followed by `npm --prefix docs-site run build`.
 
 ## Check gameplay

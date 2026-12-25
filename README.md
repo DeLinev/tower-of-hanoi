@@ -56,6 +56,7 @@ The gear opens theme, volume, cookie preferences and audio credits. Settings and
 | `npm run build` | Type-check and bundle the app into `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run storybook` | Explore components on port 6006 |
+| `npm run test:startup` | Check both loading stages and the first move in Chromium after `npm run build` |
 | `npm run test:stories` | Run the Storybook tests in headless Chromium |
 | `npm run build-storybook` | Export the component library to `storybook-static/` |
 
@@ -65,7 +66,7 @@ Before the first browser test, run `npx playwright install --only-shell chromium
 
 - [Puzzle rules](src/game/rules.ts) and [scoring](src/game/statistics.ts) are pure TypeScript. Their tests live beside them.
 - [useGame](src/hooks/useGame.ts) connects the clock, input and sounds to the [Zustand stores](src/stores).
-- [GamePage](src/pages/GamePage.tsx) loads the [React Three Fiber scene](src/components/game3d) on demand. Textures and sound effects are served from [public](public).
+- [GamePage](src/pages/GamePage.tsx) renders the [React Three Fiber scene](src/components/game3d). The setup page preloads the game during idle time unless data saving is enabled. Textures and sound effects are served from [public](public).
 - [App](src/App.tsx) defines the React Router routes. Shared controls use [Tailwind CSS](src/index.css).
 
 For the Docusaurus site, run `npm --prefix docs-site ci` and `npm --prefix docs-site start`. See the [architecture overview](docs-site/docs/architecture.md) or the [original project walkthrough](https://drive.google.com/file/d/1hXxXg-AyRt6k49LJHp8_t7HqJXnfQ2-n/view?usp=sharing).

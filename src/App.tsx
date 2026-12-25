@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
+import { GamePageSkeleton } from "./components/game/GameLoading";
 import CookiePopup from "./components/common/CookiePopup";
 import NotFoundPage from "./pages/NotFoundPage";
 import ScoreboardPage from "./pages/ScoreboardPage";
@@ -6,8 +7,9 @@ import ScorePage from "./pages/ScorePage";
 import { StartPage } from "./pages/StartPage"
 import { Route, Routes } from "react-router-dom";
 import { useThemeStore } from "./stores/useThemeStore";
+import { loadGamePage } from "./pages/loadGamePage";
 
-const GamePage = lazy(() => import("./pages/GamePage"));
+const GamePage = lazy(loadGamePage);
 
 function App() {
   const { theme, setTheme } = useThemeStore();
@@ -32,7 +34,7 @@ function App() {
       <Routes>
         <Route path="/" element={<StartPage />} />
         <Route path="/game" element={
-          <Suspense fallback={<p role="status">Loading game…</p>}>
+          <Suspense fallback={<GamePageSkeleton />}>
             <GamePage />
           </Suspense>
         } />
