@@ -1,41 +1,20 @@
-# Website
+# Tower of Hanoi documentation
 
-This website is built using [Docusaurus](https://docusaurus.io/), a modern static website generator.
+This [Docusaurus](https://docusaurus.io/) site has its own dependencies. From the repository root, use Node.js 24 and npm.
 
-## Installation
-
-```bash
-yarn
+```sh
+npm --prefix docs-site ci
+npm --prefix docs-site start
 ```
 
-## Local Development
+Edit the Markdown pages under [docs](docs) and register new pages in [sidebars.ts](sidebars.ts). The homepage and the [project README](../README.md) share the screenshot in `static/img/game.png`.
 
-```bash
-yarn start
+## Verify changes
+
+```sh
+npm --prefix docs-site run typecheck
+npm --prefix docs-site run build
+npm --prefix docs-site run serve
 ```
 
-This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
-
-## Build
-
-```bash
-yarn build
-```
-
-This command generates static content into the `build` directory and can be served using any static contents hosting service.
-
-## Deployment
-
-Using SSH:
-
-```bash
-USE_SSH=true yarn deploy
-```
-
-Not using SSH:
-
-```bash
-GIT_USER=<Your GitHub username> yarn deploy
-```
-
-If you are using GitHub pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.
+The build writes static files to `docs-site/build/` and checks internal links. Set the `url` and `baseUrl` in [docusaurus.config.ts](docusaurus.config.ts) to match the host before publishing. The defaults target local preview.

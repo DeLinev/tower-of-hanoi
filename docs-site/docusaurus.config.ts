@@ -14,14 +14,13 @@ const config: Config = {
     v4: true, // Improve compatibility with the upcoming Docusaurus v4
   },
 
-  // Set the production url of your site here
-  url: 'https://your-docusaurus-site.example.com',
+  url: 'http://localhost:3000',
   // Set the /<baseUrl>/ pathname under which your site is served
   // For GitHub pages deployment, it is often '/<projectName>/'
   baseUrl: '/',
 
   organizationName: 'DeLinev',
-  projectName: 'hanoi-tower',
+  projectName: 'HanoiTower',
 
   onBrokenLinks: 'throw',
 
@@ -49,14 +48,14 @@ const config: Config = {
   ],
 
   themeConfig: {
-    // Replace with your project's social card
-    image: 'img/docusaurus-social-card.jpg',
+    image: 'img/game.png',
     colorMode: {
       respectPrefersColorScheme: true,
     },
     navbar: {
       title: 'Tower of Hanoi',
       items: [
+        { href: 'https://github.com/DeLinev/HanoiTower', label: 'GitHub', position: 'right' },
         {
           type: 'docSidebar',
           sidebarId: 'docsSidebar',

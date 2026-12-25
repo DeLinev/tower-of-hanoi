@@ -25,7 +25,8 @@ The main page layout wrapper that provides a consistent header and content area 
 - **Logo** - SVG logo image (`src/assets/logo.svg`)
 - **Title** - "Tower of Hanoi" as a link to the home page (`/`)
 - **Help icon** (`QuestionMarkCircleIcon`) - Hover to show game rules tooltip
-- **Settings icon** (`AdjustmentsVerticalIcon`) - Click to open the cookie preferences modal via `vanilla-cookieconsent`'s `showPreferences()` function
+- **Controls** shows the mouse and keyboard shortcuts.
+- **Settings** opens the theme, audio, cookie preferences and credits dialog.
 
 ### Usage
 

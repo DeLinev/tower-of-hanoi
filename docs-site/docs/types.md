@@ -108,11 +108,11 @@ Props types for various components:
 
 | Type | Used By | Key Props |
 |---|---|---|
-| `DifficultyProps` | `DifficultyOption` | `diff`, `setSelectedDifficulty`, `selectedDifficulty` |
 | `CardProps` | `Card` | `children`, `Icon?`, `title?` |
 | `InfoRowProps` | `InfoRow` | `label`, `value` |
 | `StatCardProps` | `StatCard` | `value`, `label`, `color` |
 | `ResultsPageProps` | `ResultsPage` | `gameStatistic`, `onPlayAgain` |
 | `GameControlsProps` | `GameControls` | `timePassed`, `timeRemaining`, `isTimerRunning`, `onReset`, `onPause`, `onResume` |
-| `HanoiGameProps` | `HanoiGame` | `onTowerSelect` |
-| `TowerProps` | `Tower` | `tower`, `onClick`, `isSelected` |
+| `HanoiGameProps` | `Scene` | `onTowerSelect`, `onDiskDrop`, `canDropOnTower`, `isGameActive` |
+| `Tower3dProps` | `Tower3d` | `tower`, `position`, `onClick`, `isSelected` |
+| `Disk3dComponentProps` | `Disk3d` | `disk`, `towerId`, `targetPosition`, `onDiskDrop` |

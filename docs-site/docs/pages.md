@@ -21,7 +21,7 @@ The landing page with a game settings form.
 | Nickname | Required, 3–10 chars, alphanumeric + underscores | Player display name |
 | Number of disks | Required, 3–10 | How many disks to play with |
 | Timer toggle | Checkbox | Enable/disable countdown timer |
-| Time limit (min/sec) | 0–60 min, 0–59 sec | Visible only when timer is on |
+| Time limit (min/sec) | 0–60 min, 0–59 sec, at least one second total | Visible only when timer is on |
 
 ### Behavior
 
@@ -40,7 +40,7 @@ The main gameplay page.
 
 ### Features
 
-- Renders `GameControls` (timer, move counter, action buttons) and `HanoiGame` (towers & disks)
+- Renders `GameControls` (timer, move counter, action buttons) and `Scene` (towers & disks)
 - Uses the `useGame` hook to orchestrate all game logic
 - On game completion (win or time up): shows `ResultsPage` in a modal portal
 - Records the game result to the scoreboard via `useScoreboardStore.addRecord()`

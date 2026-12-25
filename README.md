@@ -1,151 +1,75 @@
-# 🏯 Tower of Hanoi
-![alt text](./docs-site/static/img/game.png)
+# Tower of Hanoi
 
-Tower of Hanoi is a game that implements the classic **"Tower of Hanoi"** puzzle. The player moves disks between three pegs, following the rule: a larger disk cannot be placed on top of a smaller one. It supports difficulty level customization, a timer, a scoring system, and a scoreboard.
+[![CI](https://github.com/DeLinev/HanoiTower/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DeLinev/HanoiTower/actions/workflows/ci.yml)
+[![License MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
----
+Move the stack from the left peg to the right peg in as few moves as possible. Pick up one top disk at a time. A larger disk can never rest on a smaller one.
 
-## 📑 Table of Contents
+![A six-disk game in progress with four disks on the left and two on the right](docs-site/static/img/game.png)
 
-- [Features](#-features)
-- [Project Structure](#-project-structure)
-- [Getting Started](#-getting-started)
-- [Available Commands](#-available-commands)
-- [Configuration](#-configuration)
-- [Privacy Policy](#-privacy-policy)
-- [License](#-license)
-- [Author](#-author)
+Play with **3–10 disks** on a 3D board. Race a countdown or use the stopwatch, then compare your results with other players on the same browser. The minimum is **2ⁿ − 1 moves**. A three-disk win in seven moves earns 100% efficiency.
 
----
+## Run locally
 
-## ✨ Features
+Use Node.js 24, npm and a browser with WebGL 2. No API keys or backend are needed.
 
-- **Difficulty level customization** - add as many rings to the game as you see fit
-- **Timer** - time limit depending on the chosen difficulty
-- **Scoreboard** - player statistics saved in `localStorage`
-- **Game statistics** - move count, efficiency, and time tracking
-- **Responsive UI** - the game works great on any screen size
-
----
-
-## 📁 Project Structure
-
-```
-hanoi-tower/
-├── docs/                    # Documentation
-├── src/
-│   ├── assets/              # Images and media resources
-│   ├── components/
-│   │   ├── common/          # Reusable UI components (Button, Card, etc.)
-│   │   ├── game/            # Game logic components (Disk, Tower, HanoiGame, etc.)
-│   │   └── layout/          # Page layout components
-│   ├── constants/           # Game constants and difficulty configuration
-│   ├── hooks/               # Custom React hooks (useGame, useTimer, etc.)
-│   ├── pages/               # Application pages (Start, Game, Scoreboard, Score, etc.)
-│   ├── stores/              # Zustand stores (game settings, game state, results)
-│   ├── types/               # TypeScript types and interfaces
-│   ├── utils/               # Utility helpers (time formatting, etc.)
-│   ├── App.tsx              # Root component with routing
-│   ├── main.tsx             # Entry point
-│   └── index.css            # Global styles
-├── eslint.config.js         # ESLint configuration
-├── tsconfig.json            # Base TypeScript configuration
-├── tsconfig.app.json        # TS configuration for source code (src/)
-├── tsconfig.node.json       # TS configuration for Node files (vite.config.ts)
-├── vite.config.ts           # Vite configuration
-├── package.json             # Dependencies and scripts
-└── index.html               # HTML entry point
-```
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- **Node.js** ≥ 18
-- **npm package manager**
-
-### Installation
-
-```bash
-# Clone the repository
-git clone <repository-url>
-cd hanoitower
-
-# Install dependencies
-npm install
-```
-
-### Running in Development Mode
-
-```bash
+```sh
+git clone https://github.com/DeLinev/HanoiTower.git
+cd HanoiTower
+npm ci
 npm run dev
 ```
 
-The application will be available at the address shown in the terminal (usually `http://localhost:5173`).
+Open the URL printed by Vite, usually [localhost:5173](http://localhost:5173). Enter a nickname and choose the disk count. Turn off the time limit for a first game.
 
----
+## Controls
 
-## 📜 Available Commands
+| Action | Mouse | Keyboard |
+| --- | --- | --- |
+| Move a disk | Drag the top disk or click the source and destination pegs | Press `1`, `2` or `3` for the source, then the destination |
+| Select and place | Click a peg | Focus with `←` / `→`, then press `Enter` or `Space` |
+| Cancel selection | Click the selected peg | `Esc` |
+| Orbit | Middle drag | `W` `A` `S` `D` |
+| Pan | Right drag | `Q` / `E` horizontally, `Z` / `X` vertically |
+| Zoom | Scroll | `+` / `-` |
+| Reset camera | | `Home` or `R` |
 
-| Command             | Description                                                 |
-| ------------------- | ----------------------------------------------------------- |
-| `npm run dev`       | Start the Vite development server with HMR                  |
-| `npm run build`     | TypeScript type checking and production build                |
-| `npm run preview`   | Local preview of the production build                        |
-| `npm run lint`      | Run ESLint to check code quality                             |
+The gear opens theme, volume, cookie preferences and audio credits. Settings and results are saved in this browser. Select a nickname on the scoreboard to see the player's win rate and five most recent games.
 
----
+<details>
+<summary>Game setup and settings</summary>
 
-## ⚙ Configuration
+![Game setup with nickname, disk count and timer controls](docs-site/static/img/setup.png)
+![Settings dialog in dark mode](docs-site/static/img/settings.png)
 
-### Vite (`vite.config.ts`)
+</details>
 
-The project bundler. Uses the following plugins:
-- `@vitejs/plugin-react` - plugin for React support
-- `@tailwindcss/vite` - Tailwind CSS integration
+## Development
 
-### TypeScript
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Run the Vitest unit tests in Node |
+| `npm run test:watch` | Rerun affected tests while editing |
+| `npm run test:coverage` | Report coverage of exercised modules and write `coverage/index.html` |
+| `npm run lint` | Run ESLint |
+| `npm run typecheck` | Check the app and build configurations with TypeScript |
+| `npm run build` | Type-check and bundle the app into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run storybook` | Explore components on port 6006 |
+| `npm run test:stories` | Run the Storybook tests in headless Chromium |
+| `npm run build-storybook` | Export the component library to `storybook-static/` |
 
-The configuration is split into three files:
-- **`tsconfig.json`** - base file that references two child configs
-- **`tsconfig.app.json`** - TypeScript settings for the client-side React application (`src/`)
-- **`tsconfig.node.json`** - TypeScript settings for the Node part of the project (`vite.config.ts`)
+Before the first browser test, run `npx playwright install --only-shell chromium`. The [CI workflow](.github/workflows/ci.yml) checks pull requests and pushes to `main`. See [Contributing](CONTRIBUTING.md) for the local checks and a gameplay walkthrough.
 
-### ESLint (`eslint.config.js`)
+## Code guide
 
-Linter for maintaining code quality. Applied rule sets:
-- `@eslint/js` - recommended base rules
-- `typescript-eslint` - TypeScript rules
-- `eslint-plugin-react-hooks` - React hooks rules validation
-- `eslint-plugin-react-refresh` - Vite HMR compatibility
+- [Puzzle rules](src/game/rules.ts) and [scoring](src/game/statistics.ts) are pure TypeScript. Their tests live beside them.
+- [useGame](src/hooks/useGame.ts) connects the clock, input and sounds to the [Zustand stores](src/stores).
+- [GamePage](src/pages/GamePage.tsx) loads the [React Three Fiber scene](src/components/game3d) on demand. Textures and sound effects are served from [public](public).
+- [App](src/App.tsx) defines the React Router routes. Shared controls use [Tailwind CSS](src/index.css).
 
-The `dist/` directory is ignored.
+For the Docusaurus site, run `npm --prefix docs-site ci` and `npm --prefix docs-site start`. See the [architecture overview](docs-site/docs/architecture.md) or the [original project walkthrough](https://drive.google.com/file/d/1hXxXg-AyRt6k49LJHp8_t7HqJXnfQ2-n/view?usp=sharing).
 
-### Tailwind CSS
+## License and privacy
 
-Version 4 with built-in integration via the Vite plugin. Styles are imported in `src/index.css`.
-
----
-
-## 📃 Docs Video
-[Here](https://drive.google.com/file/d/1hXxXg-AyRt6k49LJHp8_t7HqJXnfQ2-n/view?usp=sharing)
-
-## 📝 Privacy Policy
-You can find Privacy Policy [here](./PRIVACY_POLICY.md)
-
-## 📄 License
-This project is licensed under the MIT License.
-
-Licensing details are provided in the [LICENSE](./LICENSE) file.
-
-A full dependency license report is available in [LICENSE_REPORT.md](./LICENSE_REPORT.md).
-
-Third-party attribution notices are provided in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md). No modifications have been made to the referenced third-party packages.
-
----
-
-## 👤 Author
-
-**Denys Linevych**
+Created by **Denys Linevych**. The source code is available under the [MIT license](LICENSE). See the [privacy policy](PRIVACY_POLICY.md), [third-party notices](THIRD_PARTY_NOTICES.md) and [dependency license report](LICENSE_REPORT.md).

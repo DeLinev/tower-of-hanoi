@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last Updated:** February 20, 2026
+**Last Updated:** December 25, 2026
 
 ## 1. Introduction
 
@@ -26,8 +26,8 @@ The Website operates **entirely on the client side** - no data is transmitted to
 | Cookie | Type | Purpose |
 |---|---|---|
 | Cookie consent preferences | Strictly Necessary | Remembers your cookie consent choices so you are not asked again on every visit. |
-| `necessary-cookie` | Strictly Necessary | Used for essential website functionality. |
-| `analytics-cookie` | Performance & Analytics | Collects anonymized information about how you interact with the Website. This cookie is **only set if you explicitly consent** to analytics cookies. |
+| `necessary-cookie` | Strictly Necessary | Fixed demonstration value set when consent preferences are recorded. |
+| `analytics-cookie` | Performance & Analytics | Optional demonstration value. No analytics events are recorded. This cookie is **only set if you explicitly consent** to analytics cookies. |
 
 ### 2.2 Local Storage
 
@@ -36,6 +36,9 @@ We use your browser's Local Storage to persist game-related data between session
 | Storage Key | Data Stored | Purpose |
 |---|---|---|
 | `gameSettings` | Selected difficulty level. | Remembers your preferred game settings so they persist across sessions. |
+| `currentPlayer` | Nickname | Prefills the start form. |
+| `audioSettings` | Volume, mute state and previous volume | Restores sound preferences. |
+| `themeSettings`, `theme` | Theme choice | Applies the preferred color scheme on load. |
 | `scoreboard` | Player nicknames and game statistics - including moves count, time passed, time remaining, difficulty, minimum moves, efficiency percentage, and win/loss outcome. | Maintains a local scoreboard so you can track your performance history and compare results. |
 
 ### 2.3 Player-Provided Information
@@ -58,7 +61,7 @@ All collected data is used exclusively for the following purposes:
 |---|---|
 | Provide core game functionality (saving settings, tracking scores). | Legitimate interest - necessary for the service to function as expected (Art. 6(1)(f) GDPR). |
 | Remember your cookie consent preferences. | Legal obligation - compliance with applicable cookie/privacy regulations (Art. 6(1)(c) GDPR). |
-| Collect anonymized performance analytics (only with your consent). | Consent - your explicit consent via the cookie consent banner (Art. 6(1)(a) GDPR). |
+| Set an optional demonstration cookie (only with your consent). | Consent - your explicit consent via the cookie consent banner (Art. 6(1)(a) GDPR). |
 
 ## 4. Data Storage and Security
 
