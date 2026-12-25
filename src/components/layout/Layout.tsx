@@ -73,7 +73,6 @@ export function Layout({ children }: { children: ReactNode }) {
                         {/* Controls hint */}
                         <ControlsHint />
 
-                        {/* Settings gear — replaces MuteToggle, CreditsModal, and cookie icon */}
                         <button
                             onClick={() => setShowSettings(true)}
                             title="Settings"

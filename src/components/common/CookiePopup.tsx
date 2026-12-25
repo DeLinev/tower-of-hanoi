@@ -30,10 +30,10 @@ export default function CookiePopup() {
                     en: {
                         consentModal: {
                             title: 'We use cookies',
-                            description: 'We use cookies to improve the performance of our website. You can manage your settings.',
+                            description: 'This game stores your consent choices and demonstrates optional cookies. No analytics data is collected.',
                             acceptAllBtn: 'Accept all',
                             acceptNecessaryBtn: 'Only accept necessary',
-                            showPreferencesBtn: 'Manage Individual preferences'
+                            showPreferencesBtn: 'Manage preferences'
                         },
                         preferencesModal: {
                             title: 'Manage cookie preferences',
@@ -43,17 +43,13 @@ export default function CookiePopup() {
                             closeIconLabel: 'Close modal',
                             sections: [
                                 {
-                                    title: 'Somebody said ... cookies?',
-                                    description: 'I want one!'
-                                },
-                                {
                                     title: 'Strictly Necessary cookies',
-                                    description: '[For educational purposes only, we do not actually use cookies] These cookies are essential for the proper functioning of the website and cannot be disabled.',
+                                    description: 'We save your consent preferences and a demonstration cookie with a fixed value.',
                                     linkedCategory: 'necessary'
                                 },
                                 {
                                     title: 'Performance and Analytics',
-                                    description: '[For educational purposes only, we do not actually use cookies] These cookies collect information about how you use our website. All of the data is anonymized and cannot be used to identify you.',
+                                    description: 'This option adds a demonstration cookie with a fixed value. It does not track your activity.',
                                     linkedCategory: 'analytics'
                                 },
                                 {
@@ -65,20 +61,15 @@ export default function CookiePopup() {
                     }
                 }
             },
-            
-            onConsent: ({cookie}) => {
-                if (cookie.categories.find(c => c === "necessary"))
-                    cookieStore.set("necessary-cookie", "Necessary Hello, World!");
-                else
-                    cookieStore.delete("necessary-cookie");
-
-                if (cookie.categories.find(c => c === "analytics"))
-                    cookieStore.set("analytics-cookie", "Analytics Hello, World!");
-                else
-                    cookieStore.delete("analytics-cookie");
+            onConsent: ({ cookie }) => {
+                // These demonstration cookies contain fixed values only.
+                document.cookie = "necessary-cookie=necessary; Path=/; SameSite=Lax";
+                document.cookie = cookie.categories.includes("analytics")
+                    ? "analytics-cookie=analytics; Path=/; SameSite=Lax"
+                    : "analytics-cookie=; Max-Age=0; Path=/; SameSite=Lax";
             }
         });
-    }, [])
+    }, []);
 
     return null;
 }

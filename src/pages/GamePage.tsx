@@ -1,6 +1,5 @@
 import { Layout } from "../components/layout/Layout";
 import { GameControls } from "../components/game/GameControls";
-// import { HanoiGame } from "../components/game/HanoiGame";
 import { useGame } from "../hooks/useGame";
 import { useState } from "react";
 import Portal from "../components/common/Portal";
@@ -65,15 +64,8 @@ export function GamePage() {
                 onReset={resetGame}
                 onPause={pauseGame}
                 onResume={resumeGame}
-                // className="absolute left-1/2 -translate-x-1/2 z-10"
             />
 
-            {/* <HanoiGame
-                onTowerSelect={handleTowerSelect}
-                onDiskDrop={handleDiskDrop}
-                canDropOnTower={canDropOnTower}
-                isGameActive={isGameActive}
-            /> */}
             <div className="w-full h-full">
                 <Scene 
                     onTowerSelect={handleTowerSelect}

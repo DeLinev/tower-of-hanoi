@@ -1,17 +1,9 @@
 import type { ComponentType, ReactNode } from "react"
-import type { Difficulty, Disk, GameStatistic, Tower } from "./game.types"
-
-export type DifficultyProps = {
-    diff: Difficulty,
-    setSelectedDifficulty: (selectedDifficulty: Difficulty) => void,
-    selectedDifficulty: Difficulty
-}
+import type { Disk, GameStatistic, Tower } from "./game.types"
 
 export type CardProps = {
     children: ReactNode,
-    // ComponentType accepting at least className — compatible with heroicons' ForwardRefExoticComponent
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    Icon?: ComponentType<any>,
+    Icon?: ComponentType<{ className?: string }>,
     title?: string
 }
 
@@ -43,15 +35,6 @@ export type GameControlsProps = {
 
 export type HanoiGameProps = {
     onTowerSelect: (towerId: number) => void;
-    onDiskDrop: (fromTowerId: number, toTowerId: number) => void;
-    canDropOnTower: (fromTowerId: number, toTowerId: number) => boolean;
-    isGameActive: boolean;
-}
-
-export type TowerProps = { 
-    tower: Tower, 
-    onClick: () => void, 
-    isSelected: boolean,
     onDiskDrop: (fromTowerId: number, toTowerId: number) => void;
     canDropOnTower: (fromTowerId: number, toTowerId: number) => boolean;
     isGameActive: boolean;
