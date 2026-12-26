@@ -3,6 +3,7 @@ import { useThree } from "@react-three/fiber";
 import { MathUtils, PerspectiveCamera, Spherical, Vector2, Vector3 } from "three";
 import type { OrbitControls } from "three-stdlib";
 import { playSound } from "../../stores/useAudioStore";
+import { vibrate } from "../../utils/vibration";
 import { useGameStateStore } from "../../stores/useGameStateStore";
 import type { HanoiGameProps } from "../../types/ui.types";
 
@@ -202,6 +203,7 @@ export function TouchControls(props: Props) {
                     if (latest.current.isDiskBusy()) return;
                     gesture = { mode: "disk", from: hit.id };
                     drag.current = { diskId: hit.diskId, position: new Vector3() };
+                    vibrate("disk");
                     playSound("diskPickUp");
                 } else {
                     gesture = { mode: "orbit" };

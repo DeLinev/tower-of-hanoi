@@ -70,6 +70,24 @@ test("loading waits for the board without consuming game time", async t => {
     await page.getByText("1", { exact: true }).waitFor();
 });
 
+test("running out of time triggers one medium vibration", async t => {
+    const { page, button, url } = await openGame(t);
+    await page.goto(url);
+    await page.evaluate(() => {
+        window.pulses = [];
+        navigator.vibrate = pattern => {
+            window.pulses.push(pattern);
+            return true;
+        };
+    });
+    await page.locator("#isTimerOn").check();
+    await page.locator("#timeLimitMin").fill("0");
+    await page.locator("#timeLimitSec").fill("1");
+    await button("Start Game").click();
+    await page.getByText("Game Over", { exact: true }).waitFor();
+    assert.deepEqual(await page.evaluate(() => window.pulses), [55]);
+});
+
 test("only one disk can land at a time, even during rapid drags", async t => {
     const { page, button, url } = await openGame(t, { viewport: { width: 1200, height: 750 } });
     await page.goto(url);

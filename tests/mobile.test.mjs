@@ -32,6 +32,15 @@ test("phone layout, touch moves and camera gestures", async t => {
         isMobile: true, hasTouch: true, viewport: { width: 320, height: 568 },
     });
     const button = name => page.getByRole("button", { name, exact: true });
+    const vibration = page.getByRole("switch", { name: "Vibration" });
+    await page.addInitScript(() => {
+        window.pulses = [];
+        navigator.vibrate = pattern => {
+            window.pulses.push(pattern);
+            return true;
+        };
+    });
+    const takePulses = () => page.evaluate(() => window.pulses.splice(0));
     const consent = button("Only accept necessary");
     await page.addLocatorHandler(consent, () => consent.tap());
     await page.goto(server.resolvedUrls.local[0]);
@@ -46,7 +55,12 @@ test("phone layout, touch moves and camera gestures", async t => {
     await checkLayout(page, ["#touch-help", "[aria-label='Close help']"]);
     await button("Close help").tap();
     await button("Open settings").tap();
-    await checkLayout(page, ["#theme-select", "#volume-slider", "[aria-label='Close settings']"]);
+    await checkLayout(page, ["#theme-select", "#volume-slider", "[role='switch']", "[aria-label='Close settings']"]);
+    assert.ok(await vibration.isChecked());
+    await vibration.tap();
+    await page.reload();
+    await button("Open settings").tap();
+    assert.equal(await vibration.isChecked(), false);
     await button("Close settings").tap();
     await button("Scoreboard").tap();
     await button("Back").waitFor();
@@ -93,9 +107,15 @@ test("phone layout, touch moves and camera gestures", async t => {
     await tap(left);
     await tap(left);
     assert.equal(await moves.innerText(), "0");
+    assert.deepEqual(await takePulses(), [], "disabled vibration must stay silent");
+    await button("Open settings").tap();
+    await button("Mute audio").tap();
+    await vibration.tap();
+    await button("Close settings").tap();
     await send("touchStart", left);
     await send("touchMove", middle);
     await page.getByText("Choose a green tower").waitFor();
+    assert.deepEqual(await takePulses(), [15], "pickup should vibrate even with muted audio");
     await page.waitForTimeout(1100);
     await send("touchMove", right);
     // Sample in the browser so a slow test runner cannot miss the landing.
@@ -108,6 +128,7 @@ test("phone layout, touch moves and camera gestures", async t => {
     });
     await send("touchEnd");
     await expectMoves(1);
+    assert.deepEqual(await takePulses(), [15], "a completed landing should vibrate once");
     assert.equal(await moves.getAttribute("data-moves-during-drop"), "0",
         "the move must only count after the disk lands");
     const afterDrag = await frame();
@@ -118,6 +139,7 @@ test("phone layout, touch moves and camera gestures", async t => {
     await send("touchMove", right);
     await page.getByText("A larger disk cannot go on a smaller one").waitFor();
     await send("touchEnd");
+    assert.deepEqual(await takePulses(), [15], "an invalid move should only vibrate on pickup");
     assert.equal(await moves.innerText(), "1");
 
     await send("touchStart", [110, 270]);
@@ -151,11 +173,14 @@ test("phone layout, touch moves and camera gestures", async t => {
     await tap(middle);
     assert.equal(await moves.innerText(), "1");
     await button("Resume").tap();
+    await takePulses();
     for (const [from, to] of [[left, middle], [right, middle], [left, right], [middle, left], [middle, right], [left, right]]) {
         await tap(from);
         await tap(to);
     }
     await page.getByText("Victory!", { exact: true }).waitFor();
+    assert.deepEqual(await takePulses(), [...Array(11).fill(15), [15, 65, 55]],
+        "the final drop should be followed by the win pulse");
     assert.equal(await moves.innerText(), "7");
     await checkLayout(page, [".results h1", ".results h2", ".results button:first-child", ".results button:last-child"]);
     await page.setViewportSize({ width: 568, height: 320 });

@@ -8,6 +8,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import type { ThreeEvent } from "@react-three/fiber";
 import { usePlasticTextures } from "../../hooks/useSceneTextures";
 import { playSound } from "../../stores/useAudioStore";
+import { vibrate } from "../../utils/vibration";
 
 const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
 const SNAP_THRESHOLD = 9;
@@ -160,6 +161,7 @@ export default function Disk3d({
 
             movingDisk.current = disk.id;
             phase.current = "dragging";
+            vibrate("disk");
             playSound("diskPickUp");
 
             const w = screenToWorld(e.nativeEvent.clientX, e.nativeEvent.clientY);

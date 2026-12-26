@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import { XMarkIcon, Cog6ToothIcon, SpeakerWaveIcon, SpeakerXMarkIcon, CakeIcon } from "@heroicons/react/24/outline";
 import { useThemeStore, type Theme } from "../../stores/useThemeStore";
 import { useAudioStore } from "../../stores/useAudioStore";
+import { useGameSettingsStore } from "../../stores/useGameSettingsStore";
+import { supportsVibration } from "../../utils/vibration";
 import { showPreferences } from "vanilla-cookieconsent";
 
 const AUDIO_CREDITS = [
@@ -49,6 +51,8 @@ interface SettingsModalProps {
 export function SettingsModal({ onClose }: SettingsModalProps) {
     const { theme, setTheme } = useThemeStore();
     const { volume, isMuted, setVolume, toggleMute } = useAudioStore();
+    const { vibrationEnabled, setVibrationEnabled } = useGameSettingsStore();
+    const canVibrate = supportsVibration();
     const modalRef = useRef<HTMLDivElement>(null);
 
     // Close on Escape key
@@ -177,6 +181,33 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
                             )}
                         </div>
                     </div>
+                </section>
+
+                <Divider />
+
+                <section aria-labelledby="settings-vibration-heading">
+                    <div className="flex items-center justify-between gap-3">
+                        <SectionHeading id="settings-vibration-heading" emoji="📳" label="Vibration" />
+                        <button
+                            type="button"
+                            role="switch"
+                            aria-label="Vibration"
+                            aria-describedby="vibration-description"
+                            aria-checked={canVibrate && vibrationEnabled}
+                            disabled={!canVibrate}
+                            onClick={() => setVibrationEnabled(!vibrationEnabled)}
+                            className="group flex h-11 w-11 shrink-0 items-center rounded-lg cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            <span className="w-full rounded-full bg-gray-400 p-0.5 group-aria-checked:bg-blue-600 dark:bg-gray-600 dark:group-aria-checked:bg-blue-500">
+                                <span className="block size-5 rounded-full bg-white shadow-sm transition-transform group-aria-checked:translate-x-5 motion-reduce:transition-none" />
+                            </span>
+                        </button>
+                    </div>
+                    <p id="vibration-description" className="text-sm text-gray-500 dark:text-gray-400">
+                        {canVibrate
+                            ? "Feel a light pulse when you pick up or drop a disk and a longer one when the game ends."
+                            : "Vibration is unavailable in this browser."}
+                    </p>
                 </section>
 
                 <Divider />

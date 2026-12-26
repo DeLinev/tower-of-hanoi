@@ -6,13 +6,17 @@ import { difficulties } from "../constants/game.constants";
 type GameSettingsStore = {
     difficulty: Difficulty,
     setDifficulty: (difficulty: Difficulty) => void,
+    vibrationEnabled: boolean,
+    setVibrationEnabled: (enabled: boolean) => void,
 }
 
 export const useGameSettingsStore = create<GameSettingsStore>()(
     persist(
         (set) => ({
             difficulty: difficulties[1],
-            setDifficulty: (difficulty: Difficulty) => set({ difficulty })
+            setDifficulty: (difficulty: Difficulty) => set({ difficulty }),
+            vibrationEnabled: true,
+            setVibrationEnabled: (vibrationEnabled) => set({ vibrationEnabled }),
         }),
         { name: 'gameSettings' }
     )
